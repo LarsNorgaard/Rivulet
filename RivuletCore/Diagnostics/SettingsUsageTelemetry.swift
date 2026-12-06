@@ -17,7 +17,7 @@ enum SettingsUsageTelemetry {
     /// The synced preferences plus the device-local ones worth counting.
     static var keys: Set<String> {
         SyncCatalog.exactKeys.union([
-            "showPosterTitles", "upscaleLowResolution", StereoWithSubwoofer.key, DolbyVisionProfile7Mode.key, SyncCatalog.enabledKey,
+            "showPosterTitles", "upscaleLowResolution", HDRToneMapping.key, StereoWithSubwoofer.key, DolbyVisionProfile7Mode.key, SyncCatalog.enabledKey,
             "profilePickerAfter", PicturePosition.key,
             PictureNudge.topKey, PictureNudge.bottomKey,
         ]).union(contentFilterCategories.map { "contentFilter.\($0).enabled" })

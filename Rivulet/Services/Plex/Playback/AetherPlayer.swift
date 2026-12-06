@@ -1069,6 +1069,9 @@ final class AetherPlayer: PlayerProtocol {
     /// ML upscaling of SDR below 1080p (#846); absent = off.
     static let upscaleKey = "upscaleLowResolution"
 
+    /// HDR tone mapping target in nits (see `HDRToneMapping`); absent = off.
+    static let toneMapKey = HDRToneMapping.key
+
     /// Stereo with Subwoofer (#614): a stereo fold that keeps the LFE.
     static func audioShaping() -> AudioShaping {
         StereoWithSubwoofer.isOn() ? AudioShaping(maxChannels: 2, lfeMixDB: StereoWithSubwoofer.lfeMixDB) : AudioShaping()
@@ -1250,6 +1253,10 @@ final class AetherPlayer: PlayerProtocol {
         options.preferDualLayerDolbyVision = dv.dualLayer && Self.displaySupportsDolbyVision
         // The engine takes it only for SDR below 1080p and switches it off if it can't keep up.
         options.upscalesLowResolutionVideo = UserDefaults.standard.bool(forKey: Self.upscaleKey)
+        // Maps HDR10 highlights (and Dolby Vision shown as HDR10) down to this peak; absent = off.
+        if let nits = HDRToneMapping.targetNits() {
+            options.videoProcessing = VideoProcessingOptions(targetPeakNits: nits)
+        }
         options.audioDelaySeconds = AudioSync.seconds()
         options.audioShaping = Self.audioShaping()
         // Read ahead as far as the engine's disk budget allows; live sizes its own window.

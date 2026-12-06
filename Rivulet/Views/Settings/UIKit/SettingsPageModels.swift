@@ -624,6 +624,12 @@ enum SettingsContent {
             .header("Home Theater"),
         ] + dolbyVisionRows + [
             toggle("upscaleLowResolution", "Upscale SD and 720p", key: AetherPlayer.upscaleKey, default: false),
+            SettingsRowItem(id: "hdrToneMapping", title: "HDR Tone Mapping", kind: .cycle(
+                value: { HDRToneMapping.title(nits: SettingsStore.int(AetherPlayer.toneMapKey, default: 0)) },
+                next: {
+                    let current = SettingsStore.int(AetherPlayer.toneMapKey, default: 0)
+                    SettingsStore.setInt(AetherPlayer.toneMapKey, HDRToneMapping.nextNits(after: current))
+                })),
             toggle("stereoWithSubwoofer", "Stereo with Subwoofer", key: StereoWithSubwoofer.key, default: false),
         ] + selfBuiltHomeTheaterRows + [
             .header("Filtering"),

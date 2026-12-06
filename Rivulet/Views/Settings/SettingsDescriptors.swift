@@ -272,6 +272,10 @@ enum SettingsDescriptorStore {
             icon: "sparkles.tv",
             description: "Sharpens SD and 720p video with Apple's machine learning upscaler. Uses more power, and stops if the Apple TV can't keep up. HDR, Dolby Vision and Live TV are not changed."
         ),
+        "hdrToneMapping": SettingDescriptor(
+            icon: "sun.max",
+            description: "Maps the highlights of HDR10 films, and of Dolby Vision films on a TV without Dolby Vision, down to the peak brightness you pick, so the TV does not tone map a second time. Pick your TV's peak brightness. Applies from the next title. Uses more processing, and turns itself off if the Apple TV can't keep up."
+        ),
         "stereoWithSubwoofer": SettingDescriptor(
             icon: "hifispeaker.2",
             description: "Plays surround soundtracks as stereo with the subwoofer channel mixed into left and right, for 2.1 speakers on a stereo connection."
