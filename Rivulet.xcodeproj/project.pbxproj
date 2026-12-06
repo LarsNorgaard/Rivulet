@@ -1317,10 +1317,10 @@
 		};
 		B2000020AAAA000000000001 /* XCRemoteSwiftPackageReference "AetherEngine" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/superuser404notfound/AetherEngine";
+			repositoryURL = "https://github.com/LarsNorgaard/AetherEngine";
 			requirement = {
 				kind = exactVersion;
-				version = 7.78.0;
+				version = 7.78.1;
 			};
 			traits = (
 				DolbyVisionFelCurves,
