@@ -31,6 +31,11 @@ class PlayerContainerViewController: UIViewController {
     private var pausedDimView: UIView?
     private var chromeScrim = ChromeScrimView()
     private var captionOverlay: CaptionOverlayView?
+    /// The start-of-film format label (see `scheduleVideoFormatBadge`).
+    private var videoFormatBadge: VideoFormatBadgeView?
+    private var videoFormatTask: Task<Void, Never>?
+    /// The `itemGeneration` the label was last scheduled for, so it shows once per item.
+    private var videoFormatItemGeneration: Int?
     /// Passing notes, top right (subtitle downloads, a server converting the file).
     private var noticeCard: PlayerNoticeCardView?
     /// The pause screen (10 s and 2 min paused). Written only by `applyPauseScreen`.
@@ -175,6 +180,17 @@ class PlayerContainerViewController: UIViewController {
             overlay.sourceClock = { [weak vm] hostTime in vm?.subtitleSourceTime(atHostTime: hostTime) }
             view.addSubview(overlay)
             captionOverlay = overlay
+
+            // Above the video and the captions, below the chrome (added after this and
+            // brought to front). Its own footprint and non-interactive: never a focus occluder.
+            let badge = VideoFormatBadgeView()
+            view.addSubview(badge)
+            badge.translatesAutoresizingMaskIntoConstraints = false
+            NSLayoutConstraint.activate([
+                badge.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+                badge.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
+            ])
+            videoFormatBadge = badge
         }
 
         if let vm = viewModel {
@@ -505,6 +521,8 @@ class PlayerContainerViewController: UIViewController {
 
         // Notify when dismissed
         if isBeingDismissed || isMovingFromParent {
+            videoFormatTask?.cancel()
+            videoFormatBadge?.show(nil)
             onDismiss?()
         }
     }
@@ -735,6 +753,7 @@ class PlayerContainerViewController: UIViewController {
                 // has actually begun counts; a new load resets the gate.
                 if state == .playing {
                     self.hasPlayedSinceLoad = true
+                    self.scheduleVideoFormatBadge(vm)
                 } else if loading {
                     self.hasPlayedSinceLoad = false
                 }
@@ -1532,6 +1551,27 @@ class PlayerContainerViewController: UIViewController {
             .compactMap { $0 }.joined(separator: ", ")
         let eyebrow = [number, meta.title ?? ""].filter { !$0.isEmpty }.joined(separator: " • ")
         rail?.setTitle(show, eyebrow: eyebrow.isEmpty ? nil : eyebrow)
+    }
+
+    // MARK: - Video format label
+
+    /// Once per item, on the aether route only: a moment after the first `.playing` (the panel
+    /// switch and the engine's first processed frame need it), show how the picture is shown.
+    private func scheduleVideoFormatBadge(_ vm: UniversalPlayerViewModel) {
+        guard videoFormatItemGeneration != vm.itemGeneration,
+              vm.aetherPlayer != nil,
+              SettingsStore.bool(VideoFormatLabel.settingKey, default: true) else { return }
+        videoFormatItemGeneration = vm.itemGeneration
+        videoFormatTask?.cancel()
+        videoFormatBadge?.show(nil)
+        videoFormatTask = Task { @MainActor [weak self, weak vm] in
+            try? await Task.sleep(for: .seconds(3))
+            guard !Task.isCancelled, let self, let player = vm?.aetherPlayer else { return }
+            self.videoFormatBadge?.show(player.videoFormatText)
+            try? await Task.sleep(for: .seconds(5))
+            guard !Task.isCancelled else { return }
+            self.videoFormatBadge?.show(nil)
+        }
     }
 
     // MARK: - Notices

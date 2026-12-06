@@ -57,7 +57,7 @@ final class SyncCatalogTests: XCTestCase {
             "plexUsername", "plexHasPersistedSession",
             // Per device.
             "plexClientIdentifier", "plexDirectCertificateHashesByAddress", "selectedPlexUserId",
-            "homeStreamingQuality", "awayStreamingQuality", "upscaleLowResolution", "hdrToneMapTargetNits", "audioSyncOffsetMs",
+            "homeStreamingQuality", "awayStreamingQuality", "upscaleLowResolution", "hdrToneMapTargetNits", "showVideoFormatOnStart", "audioSyncOffsetMs",
             "subtitleDelayByMedia", "subtitleHeightUnits", "downloadQuality", "iosShowPlaylists",
             "picturePosition", "pictureNudgeTop", "pictureNudgeBottom",
             "recentSearchItems", "iosRecentSearches", "lastSeenBuild", "setupComplete",

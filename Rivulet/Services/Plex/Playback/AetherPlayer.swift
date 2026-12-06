@@ -831,6 +831,24 @@ final class AetherPlayer: PlayerProtocol {
             dvProfile: engine.sourceDVProfile, dvBLCompatID: engine.sourceDVBLCompatID, hdr: hdr,
             bitDepth: engine.sourceVideoStreamFormat?.bitDepth, colorMatrix: engine.sourceVideoStreamFormat?.matrix)
     }
+    /// "4000 to 1000 nit" while HDR tone mapping runs; nil when it never started.
+    var toneMapSummary: String? {
+        guard let status = engine.activeVideoProcessing else { return nil }
+        if status.disabledReason != nil { return String(localized: "Stopped") }
+        return String(localized: "\(Int(status.sourcePeakNits.rounded())) to \(Int(status.targetPeakNits.rounded())) nit")
+    }
+    /// The start-of-film line: how the picture is shown and whether tone mapping runs.
+    var videoFormatText: String {
+        let source: VideoFormatLabel.Source = switch engine.sourceVideoFormat {
+        case .hdr10: .hdr10
+        case .hdr10Plus: .hdr10Plus
+        case .hlg: .hlg
+        case .dolbyVision: .dolbyVision
+        case .sdr: engine.sourceDVProfile != nil ? .dolbyVision : .sdr
+        }
+        return VideoFormatLabel.text(source: source, dolbyVisionPlayback: dolbyVisionPlayback,
+                                     toneMapSummary: toneMapSummary, toneMapSettingOn: HDRToneMapping.targetNits() != nil)
+    }
     /// "720p → 1080p (ML)" while the upscale stage runs; nil when it never started.
     var upscaleSummary: String? {
         guard let status = engine.activeUpscale else { return nil }

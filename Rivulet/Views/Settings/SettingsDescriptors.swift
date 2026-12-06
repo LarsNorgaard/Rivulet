@@ -276,6 +276,10 @@ enum SettingsDescriptorStore {
             icon: "sun.max",
             description: "Maps the highlights of HDR10 films, and of Dolby Vision films on a TV without Dolby Vision, down to the peak brightness you pick, so the TV does not tone map a second time. Pick your TV's peak brightness. Applies from the next title. Uses more processing, and turns itself off if the Apple TV can't keep up."
         ),
+        "showVideoFormatOnStart": SettingDescriptor(
+            icon: "tv",
+            description: "Shows a short label when a film starts that says how the picture is being shown, such as Dolby Vision, HDR10 or tone mapped."
+        ),
         "stereoWithSubwoofer": SettingDescriptor(
             icon: "hifispeaker.2",
             description: "Plays surround soundtracks as stereo with the subwoofer channel mixed into left and right, for 2.1 speakers on a stereo connection."

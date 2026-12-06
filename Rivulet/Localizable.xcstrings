@@ -387,6 +387,15 @@
         }
       }
     },
+    "%@, tone mapped %@" : {
+
+    },
+    "%@, tone mapping not applied" : {
+
+    },
+    "%@, tone mapping stopped" : {
+
+    },
     "%@: %@" : {
       "localizations" : {
         "de" : {
@@ -2075,6 +2084,9 @@
           }
         }
       }
+    },
+    "%lld to %lld nit" : {
+
     },
     "%lld unprompted presses also recorded" : {
       "localizations" : {
@@ -4851,6 +4863,12 @@
         }
       }
     },
+    "Dolby Vision to HDR10 base layer" : {
+
+    },
+    "Dolby Vision, %@" : {
+
+    },
     "Dual Layer" : {
       "localizations" : {
         "de" : {
@@ -4918,6 +4936,9 @@
       }
     },
     "HDR Tone Mapping" : {
+
+    },
+    "HDR10 base layer" : {
 
     },
     "Height Speakers" : {
@@ -5253,6 +5274,12 @@
           }
         }
       }
+    },
+    "Show Video Format on Start" : {
+
+    },
+    "Shows a short label when a film starts that says how the picture is being shown, such as Dolby Vision, HDR10 or tone mapped." : {
+
     },
     "Standard" : {
       "localizations" : {

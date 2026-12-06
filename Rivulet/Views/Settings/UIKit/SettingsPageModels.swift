@@ -630,6 +630,7 @@ enum SettingsContent {
                     let current = SettingsStore.int(AetherPlayer.toneMapKey, default: 0)
                     SettingsStore.setInt(AetherPlayer.toneMapKey, HDRToneMapping.nextNits(after: current))
                 })),
+            toggle("showVideoFormatOnStart", "Show Video Format on Start", key: VideoFormatLabel.settingKey, default: true),
             toggle("stereoWithSubwoofer", "Stereo with Subwoofer", key: StereoWithSubwoofer.key, default: false),
         ] + selfBuiltHomeTheaterRows + [
             .header("Filtering"),
