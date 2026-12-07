@@ -835,8 +835,12 @@ final class AetherPlayer: PlayerProtocol {
     var toneMapSummary: String? {
         guard let status = engine.activeVideoProcessing else { return nil }
         if status.disabledReason != nil { return String(localized: "Stopped") }
+        // A Profile 5 conversion with nothing to tone map (source peak at or below the target) has no curve to report.
+        if status.convertsDolbyVisionProfile5 && status.stages.isEmpty { return nil }
         return String(localized: "\(Int(status.sourcePeakNits.rounded())) to \(Int(status.targetPeakNits.rounded())) nit")
     }
+    /// True while the engine plays Dolby Vision Profile 5 as HDR10 through its own conversion.
+    var convertsDolbyVisionProfile5: Bool { engine.activeVideoProcessing?.convertsDolbyVisionProfile5 ?? false }
     /// The start-of-film line: how the picture is shown and whether tone mapping runs.
     var videoFormatText: String {
         let source: VideoFormatLabel.Source = switch engine.sourceVideoFormat {
@@ -847,7 +851,8 @@ final class AetherPlayer: PlayerProtocol {
         case .sdr: engine.sourceDVProfile != nil ? .dolbyVision : .sdr
         }
         return VideoFormatLabel.text(source: source, dolbyVisionPlayback: dolbyVisionPlayback,
-                                     toneMapSummary: toneMapSummary, toneMapSettingOn: HDRToneMapping.targetNits() != nil)
+                                     toneMapSummary: toneMapSummary, toneMapSettingOn: HDRToneMapping.targetNits() != nil,
+                                     convertsProfile5: convertsDolbyVisionProfile5)
     }
     /// "720p → 1080p (ML)" while the upscale stage runs; nil when it never started.
     var upscaleSummary: String? {

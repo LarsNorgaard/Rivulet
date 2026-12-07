@@ -6,8 +6,9 @@ import XCTest
 
 final class VideoFormatLabelTests: XCTestCase {
     private func text(_ source: VideoFormatLabel.Source, dv: DolbyVisionPlayback? = nil,
-                      toneMap: String? = nil, on: Bool = false) -> String {
-        VideoFormatLabel.text(source: source, dolbyVisionPlayback: dv, toneMapSummary: toneMap, toneMapSettingOn: on)
+                      toneMap: String? = nil, on: Bool = false, p5: Bool = false) -> String {
+        VideoFormatLabel.text(source: source, dolbyVisionPlayback: dv, toneMapSummary: toneMap, toneMapSettingOn: on,
+                              convertsProfile5: p5)
     }
 
     func testPlainFormats() {
@@ -36,6 +37,20 @@ final class VideoFormatLabelTests: XCTestCase {
 
     func testToneMapStopped() {
         XCTAssertEqual(text(.hdr10, toneMap: String(localized: "Stopped"), on: true), "HDR10, tone mapping stopped")
+    }
+
+    func testProfile5ConvertedAndToneMapped() {
+        XCTAssertEqual(text(.dolbyVision, toneMap: "4000 to 1000 nit", on: true, p5: true),
+                       "Dolby Vision Profile 5 to HDR10, tone mapped 4000 to 1000 nit")
+    }
+
+    func testProfile5ConvertedWithoutToneMap() {
+        XCTAssertEqual(text(.dolbyVision, on: true, p5: true), "Dolby Vision Profile 5 to HDR10")
+    }
+
+    func testProfile5ToneMapStopped() {
+        XCTAssertEqual(text(.dolbyVision, toneMap: String(localized: "Stopped"), on: true, p5: true),
+                       "Dolby Vision Profile 5 to HDR10, tone mapping stopped")
     }
 
     func testSettingOnButNotRunning() {

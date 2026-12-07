@@ -15,17 +15,21 @@ enum VideoFormatLabel {
     }
 
     /// `toneMapSummary` is the engine's running tone map ("4000 to 1000 nit", or "Stopped"), nil when it
-    /// never ran. `toneMapSettingOn` is the user's HDR Tone Mapping setting.
+    /// never ran. `toneMapSettingOn` is the user's HDR Tone Mapping setting. `convertsProfile5` is true when
+    /// the engine plays Dolby Vision Profile 5 as HDR10 through its own conversion.
     static func text(source: Source, dolbyVisionPlayback: DolbyVisionPlayback?,
-                     toneMapSummary: String?, toneMapSettingOn: Bool) -> String {
+                     toneMapSummary: String?, toneMapSettingOn: Bool, convertsProfile5: Bool = false) -> String {
         let toneMapped = toneMapSummary != nil
-        let base = baseText(source: source, dolbyVisionPlayback: dolbyVisionPlayback, toneMapped: toneMapped)
+        let base = convertsProfile5
+            ? String(localized: "Dolby Vision Profile 5 to HDR10")
+            : baseText(source: source, dolbyVisionPlayback: dolbyVisionPlayback, toneMapped: toneMapped)
         if let summary = toneMapSummary {
             if summary == String(localized: "Stopped") {
                 return String(localized: "\(base), tone mapping stopped")
             }
             return String(localized: "\(base), tone mapped \(summary)")
         }
+        if convertsProfile5 { return base }
         return toneMapSettingOn ? String(localized: "\(base), tone mapping not applied") : base
     }
 
