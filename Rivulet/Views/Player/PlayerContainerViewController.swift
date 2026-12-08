@@ -1557,6 +1557,9 @@ class PlayerContainerViewController: UIViewController {
 
     /// Once per item, on the aether route only: a moment after the first `.playing` (the panel
     /// switch and the engine's first processed frame need it), show how the picture is shown.
+    /// `.playing` can come long before the first frame (a resume that waits on the network), and the
+    /// engine's processing status only exists from that frame on, so for the first 20 seconds a changed
+    /// line is shown again, for its own 5 seconds.
     private func scheduleVideoFormatBadge(_ vm: UniversalPlayerViewModel) {
         guard videoFormatItemGeneration != vm.itemGeneration,
               vm.aetherPlayer != nil,
@@ -1567,10 +1570,28 @@ class PlayerContainerViewController: UIViewController {
         videoFormatTask = Task { @MainActor [weak self, weak vm] in
             try? await Task.sleep(for: .seconds(3))
             guard !Task.isCancelled, let self, let player = vm?.aetherPlayer else { return }
-            self.videoFormatBadge?.show(player.videoFormatText)
-            try? await Task.sleep(for: .seconds(5))
-            guard !Task.isCancelled else { return }
-            self.videoFormatBadge?.show(nil)
+            var shown = player.videoFormatText
+            self.videoFormatBadge?.show(shown)
+            var hideAt = ContinuousClock.now + .seconds(5)
+            let watchUntil = ContinuousClock.now + .seconds(20)
+            var visible = true
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(500))
+                guard !Task.isCancelled, let player = vm?.aetherPlayer else { return }
+                let now = ContinuousClock.now
+                let text = player.videoFormatText
+                if now < watchUntil, text != shown {
+                    shown = text
+                    self.videoFormatBadge?.show(text)
+                    hideAt = now + .seconds(5)
+                    visible = true
+                }
+                if visible, now >= hideAt {
+                    self.videoFormatBadge?.show(nil)
+                    visible = false
+                }
+                if !visible, now >= watchUntil { return }
+            }
         }
     }
 
