@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/LarsNorgaard/AetherEngine",
       "state" : {
-        "revision" : "7ab1409dce78f6117e9c3c1607de38cf51fa233d",
-        "version" : "7.79.1-dv.1"
+        "revision" : "2c43c4d7b62fbe7118e00933e00e529233325a49",
+        "version" : "7.79.1-dv.2"
       }
     },
     {
