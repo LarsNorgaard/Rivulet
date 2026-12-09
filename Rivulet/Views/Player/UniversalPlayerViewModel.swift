@@ -2662,6 +2662,7 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
         let externalSubtitles = aetherExternalSubtitles()
         let stackedParts = stackedParts()
 
+        let sourceVideoBitrateKbps = aetherSourceVideoBitrateKbps()
         try await withThrowingTaskGroup(of: Void.self) { group in
             group.addTask { @MainActor in
                 try await ap.load(
@@ -2674,7 +2675,7 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
                     preferredSubtitleLanguages: subtitleLanguages,
                     externalSubtitles: externalSubtitles,
                     stackedParts: stackedParts,
-                    sourceVideoBitrateKbps: aetherSourceVideoBitrateKbps()
+                    sourceVideoBitrateKbps: sourceVideoBitrateKbps
                 )
             }
             group.addTask {
