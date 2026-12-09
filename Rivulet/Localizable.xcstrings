@@ -1,6 +1,90 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Debanding" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debanding"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debanding"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αποφυγή banding"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réduction du banding"
+          }
+        }
+      }
+    },
+    "Automatic (Low Bitrate)" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisk (lav bitrate)"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch (niedrige Bitrate)"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτόματο (χαμηλό bitrate)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatique (débit faible)"
+          }
+        }
+      }
+    },
+    "Smooths banding (stair steps in skies and dark gradients) in low-bitrate SDR video. Automatic only does it for files whose bitrate is low for their codec. HDR and Dolby Vision are never touched." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udglatter trappetrin (banding) i himmel og mørke gradueringer i SDR-video med lav bitrate. Automatisk gør det kun for filer, hvis bitrate er lav for deres codec. HDR og Dolby Vision røres aldrig."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glättet Banding (Treppenstufen in Himmel und dunklen Verläufen) in SDR-Videos mit niedriger Bitrate. Automatisch geschieht das nur bei Dateien, deren Bitrate für ihren Codec niedrig ist. HDR und Dolby Vision bleiben unverändert."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Εξομαλύνει το banding (σκαλοπάτια στον ουρανό και στις σκούρες διαβαθμίσεις) σε βίντεο SDR χαμηλού bitrate. Το Αυτόματο το κάνει μόνο για αρχεία με χαμηλό bitrate για τον κωδικοποιητή τους. Το HDR και το Dolby Vision δεν αλλοιώνονται ποτέ."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atténue le banding (effet d'escalier dans les ciels et les dégradés sombres) dans les vidéos SDR à faible débit. Le mode Automatique ne s'applique qu'aux fichiers dont le débit est faible pour leur codec. Le HDR et le Dolby Vision ne sont jamais modifiés."
+          }
+        }
+      }
+    },
     "%@" : {
       "localizations" : {
         "da" : {

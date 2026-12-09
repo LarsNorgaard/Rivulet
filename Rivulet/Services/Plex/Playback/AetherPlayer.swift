@@ -163,6 +163,9 @@ final class AetherPlayer: PlayerProtocol {
     private var partStart: TimeInterval { stack?.starts[partIndex] ?? 0 }
     /// Arguments of the title's load, repeated for each file.
     private var partLoad: (headers: [String: String]?, audio: [String], subtitles: [String])?
+    /// The playing original file's video bitrate in kbps, from the server's metadata; nil when unknown or
+    /// not an original file. Read by `loadFile` for the engine's debanding decision.
+    private var sourceVideoBitrateKbps: Int?
     /// True while the next file loads: the engine's idle/loading states and
     /// zeroed clock belong to the swap, not to the title.
     private var isSwitchingPart = false
@@ -1092,6 +1095,9 @@ final class AetherPlayer: PlayerProtocol {
     /// ML upscaling of SDR below 1080p (#846); absent = off.
     static let upscaleKey = "upscaleLowResolution"
 
+    /// Debanding of low-bitrate SDR video (`DebandingSetting`); absent = automatic.
+    static let debandingKey = DebandingSetting.key
+
     /// HDR tone mapping target in nits (see `HDRToneMapping`); absent = off.
     static let toneMapKey = HDRToneMapping.key
 
@@ -1150,8 +1156,10 @@ final class AetherPlayer: PlayerProtocol {
         preferredSubtitleLanguages: [String] = [],
         externalSubtitles: [SidecarSubtitle] = [],
         isLive: Bool = false,
-        stackedParts: StackedParts<PartFile>? = nil
+        stackedParts: StackedParts<PartFile>? = nil,
+        sourceVideoBitrateKbps: Int? = nil
     ) async throws {
+        self.sourceVideoBitrateKbps = sourceVideoBitrateKbps
         stack = stackedParts
         prewarmedPart = nil
         guard let stackedParts else {
@@ -1276,6 +1284,14 @@ final class AetherPlayer: PlayerProtocol {
         options.preferDualLayerDolbyVision = dv.dualLayer && Self.displaySupportsDolbyVision
         // The engine takes it only for SDR below 1080p and switches it off if it can't keep up.
         options.upscalesLowResolutionVideo = UserDefaults.standard.bool(forKey: Self.upscaleKey)
+        // Settings > Playback > Debanding. The engine takes only 8-bit SDR and, for Automatic, only a file whose
+        // bitrate is low for its codec; the server's video bitrate is a hint for containers that declare none.
+        switch DebandingSetting.current() {
+        case .off: options.debanding = .off
+        case .lowBitrate: options.debanding = .lowBitrate
+        case .always: options.debanding = .always
+        }
+        options.sourceVideoBitrateKbps = sourceVideoBitrateKbps
         // Settings > Playback > Dolby Vision on HDR10 TV: who converts Dolby Vision for a TV without it
         // (this app, or Apple's composer). On a Dolby Vision TV all three stay at the engine defaults.
         let hv = Self.displaySupportsDolbyVision ? nil : DolbyVisionHDR10TVMode.current().hostValues

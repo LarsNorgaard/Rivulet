@@ -230,6 +230,7 @@ enum SettingsContent {
         case .skipIntervalPicker:     return skipIntervalPicker
         case .skipBackIntervalPicker: return skipBackIntervalPicker
         case .heightSpeakersPicker:   return heightSpeakersPicker
+        case .debandingPicker:        return debandingPicker
         case .dolbyVisionPicker:      return dolbyVisionPicker
         case .subtitleModePicker:     return subtitleModePicker
         case .autoplayLimitPicker:    return autoplayLimitPicker
@@ -402,6 +403,14 @@ enum SettingsContent {
                 SettingsStore.setString(AetherPlayer.heightSpeakersKey, layout)
                 (vc as? SettingsPageViewController)?.onPop?()
             }))
+        }
+    }
+
+    private static var debandingPicker: [SettingsRowItem] {
+        DebandingSetting.allCases.map { mode in
+            SettingsRowItem(id: "db_\(mode.rawValue)", verbatim: mode.title, kind: .option(
+                isSelected: { DebandingSetting.current() == mode },
+                select: { SettingsStore.setString(DebandingSetting.key, mode.rawValue) }))
         }
     }
 
@@ -624,6 +633,8 @@ enum SettingsContent {
             .header("Home Theater"),
         ] + dolbyVisionRows + dolbyVisionHDR10TVRows + [
             toggle("upscaleLowResolution", "Upscale SD and 720p", key: AetherPlayer.upscaleKey, default: false),
+            SettingsRowItem(id: "debanding", title: "Debanding",
+                            kind: .navigationValue(.debandingPicker, value: { DebandingSetting.current().title })),
             SettingsRowItem(id: "hdrToneMapping", title: "HDR Tone Mapping", kind: .cycle(
                 value: { HDRToneMapping.title(nits: SettingsStore.int(AetherPlayer.toneMapKey, default: 0)) },
                 next: {

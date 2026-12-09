@@ -2673,7 +2673,8 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
                     audioStreamIndex: audioStreamIndex,
                     preferredSubtitleLanguages: subtitleLanguages,
                     externalSubtitles: externalSubtitles,
-                    stackedParts: stackedParts
+                    stackedParts: stackedParts,
+                    sourceVideoBitrateKbps: aetherSourceVideoBitrateKbps()
                 )
             }
             group.addTask {
@@ -2711,6 +2712,19 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
     }
 
     /// Every file of a stacked version with its sidecars, nil for one file.
+    /// The playing original file's video bitrate in kbps for the engine's debanding decision. Only the Aether
+    /// route reaches this (a direct play of the file; a server transcode plays as HLS and has its own bitrate).
+    /// The video stream's own bitrate, else the container's minus the audio streams that report one, else the
+    /// container's. Plex reports kbps; a provider shim converts to kbps too.
+    private func aetherSourceVideoBitrateKbps() -> Int? {
+        guard let media = metadata.Media?.first else { return nil }
+        let streams = media.Part?.first?.Stream ?? []
+        if let video = streams.first(where: { $0.isVideo })?.bitrate, video > 0 { return video }
+        guard let container = media.bitrate, container > 0 else { return nil }
+        let audio = streams.filter { $0.isAudio }.compactMap(\.bitrate).reduce(0, +)
+        return container - audio > 0 ? container - audio : container
+    }
+
     private func stackedParts() -> StackedParts<AetherPlayer.PartFile>? {
         guard isStacked, let parts = metadata.Media?.first?.Part, let base = URL(string: serverURL) else { return nil }
         var files: [(file: AetherPlayer.PartFile, duration: TimeInterval?)] = []

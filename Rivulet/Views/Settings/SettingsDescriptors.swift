@@ -44,6 +44,7 @@ enum SettingsDescriptorStore {
         if id.hasPrefix("al_") { return descriptors["audioLanguage"] }
         if id.hasPrefix("sl_") { return descriptors["subtitleLanguage"] }
         if id.hasPrefix("hs_") { return descriptors["heightSpeakers"] }
+        if id.hasPrefix("db_") { return descriptors["debanding"] }
         if id == "dv7_dualLayer" { return descriptors["dolbyVisionDualLayer"] }
         if id.hasPrefix("dv7_") { return descriptors["dolbyVision"] }
         if id.hasPrefix("sm_") { return descriptors["subtitleMode"] }
@@ -271,6 +272,10 @@ enum SettingsDescriptorStore {
         "upscaleLowResolution": SettingDescriptor(
             icon: "sparkles.tv",
             description: "Sharpens SD and 720p video with Apple's machine learning upscaler. Uses more power, and stops if the Apple TV can't keep up. HDR, Dolby Vision and Live TV are not changed."
+        ),
+        "debanding": SettingDescriptor(
+            icon: "circle.lefthalf.filled.righthalf.striped.horizontal",
+            description: "Smooths banding (stair steps in skies and dark gradients) in low-bitrate SDR video. Automatic only does it for files whose bitrate is low for their codec. HDR and Dolby Vision are never touched."
         ),
         "hdrToneMapping": SettingDescriptor(
             icon: "sun.max",
@@ -760,6 +765,7 @@ enum SettingsDescriptorStore {
         case .skipIntervalPicker: return ("forward.fill", .systemBlue)
         case .skipBackIntervalPicker: return ("backward.fill", .systemBlue)
         case .heightSpeakersPicker: return ("hifispeaker.2", .systemCyan)
+        case .debandingPicker: return ("circle.lefthalf.filled.righthalf.striped.horizontal", .systemTeal)
         case .dolbyVisionPicker: return ("4k.tv", .systemIndigo)
         case .subtitleModePicker: return ("captions.bubble", .systemYellow)
         case .autoplayLimitPicker: return ("moon.zzz", .systemPurple)
