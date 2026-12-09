@@ -276,6 +276,10 @@ enum SettingsDescriptorStore {
             icon: "sun.max",
             description: "Maps the highlights of HDR10 films, and of Dolby Vision films on a TV without Dolby Vision, down to the peak brightness you pick, so the TV does not tone map a second time. Pick your TV's peak brightness. Applies from the next title. On a TV without Dolby Vision it also converts Dolby Vision Profile 5 titles to HDR10. Uses more processing, and turns itself off if the Apple TV can't keep up."
         ),
+        "dolbyVisionHDR10TV": SettingDescriptor(
+            icon: "tv",
+            description: "How Dolby Vision reaches a TV without it. Own Conversion converts it in this app, Apple Dolby Vision lets Apple's decoder do it. Apple, HDR10+ First keeps a title's own HDR10+. Applies from the next title."
+        ),
         "showVideoFormatOnStart": SettingDescriptor(
             icon: "tv",
             description: "Shows a short label when a film starts that says how the picture is being shown, such as Dolby Vision, HDR10 or tone mapped."

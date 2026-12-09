@@ -622,7 +622,7 @@ enum SettingsContent {
             SettingsRowItem(id: "cinemaTrailers", title: "Trailers Before Movies",
                             kind: .navigationValue(.cinemaTrailersPicker, value: { cinemaTrailersTitle(CinemaExtras.count) })),
             .header("Home Theater"),
-        ] + dolbyVisionRows + [
+        ] + dolbyVisionRows + dolbyVisionHDR10TVRows + [
             toggle("upscaleLowResolution", "Upscale SD and 720p", key: AetherPlayer.upscaleKey, default: false),
             SettingsRowItem(id: "hdrToneMapping", title: "HDR Tone Mapping", kind: .cycle(
                 value: { HDRToneMapping.title(nits: SettingsStore.int(AetherPlayer.toneMapKey, default: 0)) },
@@ -646,6 +646,16 @@ enum SettingsContent {
         guard AetherPlayer.displaySupportsDolbyVision else { return [] }
         return [SettingsRowItem(id: "dolbyVision", title: "Dolby Vision",
                                 kind: .navigationValue(.dolbyVisionPicker, value: { DolbyVisionProfile7Mode.current().title }))]
+    }
+
+    /// Only where the TV does not take Dolby Vision: who converts Dolby Vision for an HDR10 TV.
+    private static var dolbyVisionHDR10TVRows: [SettingsRowItem] {
+        guard !AetherPlayer.displaySupportsDolbyVision else { return [] }
+        return [SettingsRowItem(id: "dolbyVisionHDR10TV", title: "Dolby Vision on HDR10 TV", kind: .cycle(
+            value: { DolbyVisionHDR10TVMode.current().title },
+            next: {
+                SettingsStore.setString(DolbyVisionHDR10TVMode.key, DolbyVisionHDR10TVMode.current().next.rawValue)
+            }))]
     }
 
     /// Rows for the self-built options (#609, Scripts/enthusiast-build.py); none in the App Store build.
