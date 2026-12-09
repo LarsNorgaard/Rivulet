@@ -3,6 +3,12 @@
   "strings" : {
     "Continue Watching" : {
       "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortsæt med at se"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25,6 +31,12 @@
     },
     "Recently Added" : {
       "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senest tilføjet"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -47,6 +59,12 @@
     },
     "S%lld, E%lld · %@" : {
       "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S%1$lld, A%2$lld · %3$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",

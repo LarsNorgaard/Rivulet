@@ -4,6 +4,12 @@
     "NSLocalNetworkUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rivulet opretter forbindelse til medieservere på dit lokale netværk, f.eks. din Plex-server, for at streame dit bibliotek."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
