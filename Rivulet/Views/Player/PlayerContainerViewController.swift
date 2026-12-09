@@ -1009,6 +1009,30 @@ class PlayerContainerViewController: UIViewController {
                 rail?.setFilterActive(!paused && (notice == nil || skips))
             }
             .store(in: &cancellables)
+
+        // Picture Enhancement: on the rail only while the engine runs an upscale stage (VOD with
+        // Upscale SD and 720p / Upscale 1080p on); follows the player across item swaps.
+        rail.onEnhance = { [weak self] in
+            guard let player = self?.viewModel?.aetherPlayer else { return }
+            player.togglePictureEnhancements()
+            self?.rail?.showNote(player.pictureEnhancementsEnabled
+                ? String(localized: "Picture Enhancement: On")
+                : String(localized: "Picture Enhancement: Off"))
+        }
+        vm.$aetherPlayer
+            .map { player -> AnyPublisher<(Bool, Bool), Never> in
+                guard let player else { return Just((false, true)).eraseToAnyPublisher() }
+                return Publishers.CombineLatest(player.$pictureEnhancementsAvailable, player.$pictureEnhancementsEnabled)
+                    .map { ($0, $1) }
+                    .eraseToAnyPublisher()
+            }
+            .switchToLatest()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak rail] available, enabled in
+                rail?.setEnhanceAvailable(available)
+                rail?.setEnhanceActive(enabled)
+            }
+            .store(in: &cancellables)
     }
 
     /// Outside a room, the one row that opens one. Inside, the code to share and who's here.

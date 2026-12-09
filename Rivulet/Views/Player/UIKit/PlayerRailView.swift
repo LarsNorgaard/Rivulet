@@ -48,6 +48,10 @@ final class PlayerRailView: UIView {
     let qualityButton = TransportControlButton(
         icon: UIImage(systemName: "dial.medium"), accessibilityLabel: String(localized: "Quality"),
         diameter: Metrics.toolDiameter)
+    /// Live TV and VOD, while an upscale stage exists: switches picture enhancement on and off in place.
+    let enhanceButton = TransportControlButton(
+        icon: UIImage(systemName: "wand.and.stars"), accessibilityLabel: String(localized: "Picture Enhancement"),
+        diameter: Metrics.toolDiameter)
     /// VOD only, once a relay is configured: the room menu.
     let watchTogetherButton = TransportControlButton(
         icon: UIImage(systemName: "person.2"), accessibilityLabel: String(localized: "Watch Together"),
@@ -101,6 +105,7 @@ final class PlayerRailView: UIView {
     var onUpNext: (() -> Void)?
     var onFilter: (() -> Void)?
     var onQuality: (() -> Void)?
+    var onEnhance: (() -> Void)?
     var onWatchTogether: (() -> Void)?
     var onGoLive: (() -> Void)?
     var onRecord: (() -> Void)?
@@ -128,7 +133,7 @@ final class PlayerRailView: UIView {
         toolRow.alignment = .center
         skipPillSlot.isHidden = true
         skipPillSlot.isUserInteractionEnabled = false
-        [skipPillSlot, multiviewButton, recordButton, goLiveButton, subtitlesButton, audioButton, filterButton, qualityButton,
+        [skipPillSlot, multiviewButton, recordButton, goLiveButton, subtitlesButton, audioButton, enhanceButton, filterButton, qualityButton,
          watchTogetherButton].forEach {
             toolRow.addArrangedSubview($0)
         }
@@ -186,6 +191,7 @@ final class PlayerRailView: UIView {
         upNextButton.onPress = { [weak self] in self?.onUpNext?() }
         filterButton.onPress = { [weak self] in self?.onFilter?() }
         qualityButton.onPress = { [weak self] in self?.onQuality?() }
+        enhanceButton.onPress = { [weak self] in self?.onEnhance?() }
         watchTogetherButton.onPress = { [weak self] in self?.onWatchTogether?() }
         goLiveButton.onPress = { [weak self] in self?.onGoLive?() }
         recordButton.onPress = { [weak self] in self?.onRecord?() }
@@ -200,6 +206,7 @@ final class PlayerRailView: UIView {
         // has no content filter.
         filterButton.isHidden = true
         qualityButton.isHidden = true
+        enhanceButton.isHidden = true
         watchTogetherButton.isHidden = true
         // Live TV only, and only in the states that give them meaning.
         goLiveButton.isHidden = true
@@ -215,6 +222,16 @@ final class PlayerRailView: UIView {
     /// Show the stream menu (Live TV only, when the channel has streams to pick).
     func setQualityAvailable(_ available: Bool) {
         qualityButton.isHidden = !available
+    }
+
+    /// Show the Picture Enhancement toggle (only while an upscale stage exists).
+    func setEnhanceAvailable(_ available: Bool) {
+        enhanceButton.isHidden = !available
+    }
+
+    /// Filled stars while enhancement is on, the struck-through glyph while it is off.
+    func setEnhanceActive(_ active: Bool) {
+        enhanceButton.setIcon(UIImage(systemName: active ? "wand.and.stars" : "wand.and.stars.inverse"))
     }
 
     func setWatchTogetherAvailable(_ available: Bool) {

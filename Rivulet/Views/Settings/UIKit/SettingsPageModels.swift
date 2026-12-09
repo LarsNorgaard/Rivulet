@@ -633,8 +633,10 @@ enum SettingsContent {
             .header("Home Theater"),
         ] + dolbyVisionRows + dolbyVisionHDR10TVRows + [
             toggle("upscaleLowResolution", "Upscale SD and 720p", key: AetherPlayer.upscaleKey, default: false),
+            toggle("upscaleFullHD", "Upscale 1080p", key: AetherPlayer.upscaleFullHDKey, default: false),
             SettingsRowItem(id: "debanding", title: "Debanding",
                             kind: .navigationValue(.debandingPicker, value: { DebandingSetting.current().title })),
+            toggle("livePictureEnhancement", "Live TV Picture Enhancement", key: AetherPlayer.livePictureEnhancementKey, default: true),
             SettingsRowItem(id: "hdrToneMapping", title: "HDR Tone Mapping", kind: .cycle(
                 value: { HDRToneMapping.title(nits: SettingsStore.int(AetherPlayer.toneMapKey, default: 0)) },
                 next: {

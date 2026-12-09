@@ -39,6 +39,13 @@ final class AetherPlayer: PlayerProtocol {
     /// nameable AetherSubtitleCue (carries text AND bitmap bodies). Converted
     /// on the main queue in wireUpPublishers so the host overlay binds directly.
     @Published private(set) var subtitleCues: [AetherSubtitleCue] = []
+
+    /// True while an upscale stage exists for the session, so the in-player Picture Enhancement
+    /// toggle has something to switch. Stays true while the switch is off (the engine keeps the
+    /// stage's status). The engine publishes no deband status, so the stage is the signal.
+    @Published private(set) var pictureEnhancementsAvailable = false
+    /// Mirrors `AetherEngine.pictureEnhancementsEnabled`.
+    @Published private(set) var pictureEnhancementsEnabled = true
     /// The active subtitle track's ASS script, or nil when that track is not
     /// ASS/SSA or its sidecar header has not decoded yet. The caption overlay
     /// renders the track's raw event lines through libass against it.
@@ -356,6 +363,17 @@ final class AetherPlayer: PlayerProtocol {
                 self.assTrack = nil
                 self.refreshASSTrack()
             }
+            .store(in: &cancellables)
+
+        engine.$activeUpscale
+            .map { $0 != nil }
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] available in self?.pictureEnhancementsAvailable = available }
+            .store(in: &cancellables)
+        engine.$pictureEnhancementsEnabled
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] enabled in self?.pictureEnhancementsEnabled = enabled }
             .store(in: &cancellables)
 
         engine.$activeAudioTrackIndex
@@ -911,7 +929,9 @@ final class AetherPlayer: PlayerProtocol {
         finishAVCapture()
         dropFrameExtractor()
         if role == .fullscreen { startAVCapture(url: url) }
-        let isHLS = Self.liveRoute(for: url, forceEngineDemux: forceEngineDemux) == .nativeHLS
+        let isHLS = Self.liveRoute(for: url, forceEngineDemux: forceEngineDemux, role: role) == .nativeHLS
+        // The in-player toggle is per session: a channel never starts with enhancement left off.
+        engine.setPictureEnhancementsEnabled(true)
         isOnNativeLiveRoute = isHLS
         // Forced onto the engine demuxer AND the source is a playlist: the Plex
         // direct-play case. See the ingest branch below.
@@ -959,6 +979,18 @@ final class AetherPlayer: PlayerProtocol {
             options.liveJoinProfile = .fastZap
             options.audioDelaySeconds = AudioSync.seconds()
             options.audioShaping = Self.audioShaping()
+            // Settings > Playback > Live TV Picture Enhancement. Fullscreen only (see `liveRoute`);
+            // the engine measures a live stream's bitrate itself for the Automatic debanding rule.
+            if role == .fullscreen && Self.livePictureEnhancementIsOn() {
+                options.upscalesLowResolutionVideo = true
+                options.upscalesFullHDVideo = true
+                options.upscalesFullHDWithSuperResolution = true
+                switch DebandingSetting.current() {
+                case .off: options.debanding = .off
+                case .lowBitrate: options.debanding = .lowBitrate
+                case .always: options.debanding = .always
+                }
+            }
             if role == .multiviewSlot {
                 // Field-rate deinterlacing on a quarter-screen tile only
                 // doubles decoder output for nothing.
@@ -1067,8 +1099,13 @@ final class AetherPlayer: PlayerProtocol {
     /// `LoadOptions.liveJoinProfile` (`.fastZap`) can do anything at all: the
     /// engine reads it only when building the loopback segment producer, so it
     /// is inert on `.nativeHLS`.
-    static func liveRoute(for url: URL, forceEngineDemux: Bool) -> LiveJoinRoute {
-        (isHLSURL(url) && !forceEngineDemux) ? .nativeHLS : .loopback
+    ///
+    /// With Live TV Picture Enhancement on, a fullscreen load always takes the engine demuxer:
+    /// AVPlayer's native HLS has no stage the upscaler or deband could run in. A multiview tile
+    /// keeps the plain rule (four software upscales would not fit).
+    static func liveRoute(for url: URL, forceEngineDemux: Bool, role: LiveLoadRole = .fullscreen) -> LiveJoinRoute {
+        let enhances = role == .fullscreen && livePictureEnhancementIsOn()
+        return (isHLSURL(url) && !forceEngineDemux && !enhances) ? .nativeHLS : .loopback
     }
 
     /// Whether this live source has to take the deinterlacing path.
@@ -1094,6 +1131,17 @@ final class AetherPlayer: PlayerProtocol {
 
     /// ML upscaling of SDR below 1080p (#846); absent = off.
     static let upscaleKey = "upscaleLowResolution"
+
+    /// Lanczos upscaling of 1080p SDR to 4K; absent = off. Non-live loads only.
+    static let upscaleFullHDKey = "upscaleFullHD"
+
+    /// Picture enhancement (upscale and debanding) for live TV; absent = on.
+    static let livePictureEnhancementKey = "livePictureEnhancement"
+
+    /// Whether live TV picture enhancement is on in Settings. Defaults to on when unset.
+    static func livePictureEnhancementIsOn(defaults: UserDefaults = .standard) -> Bool {
+        defaults.object(forKey: livePictureEnhancementKey) as? Bool ?? true
+    }
 
     /// Debanding of low-bitrate SDR video (`DebandingSetting`); absent = automatic.
     static let debandingKey = DebandingSetting.key
@@ -1234,6 +1282,8 @@ final class AetherPlayer: PlayerProtocol {
         externalSubtitles: [SidecarSubtitle],
         isLive: Bool
     ) async throws {
+        // The in-player Picture Enhancement toggle is per session.
+        engine.setPictureEnhancementsEnabled(true)
         // .lossless: FLAC for non-stream-copy audio, ~3x realtime on A15 against EAC3's
         // ~0.5x, so 4K segments keep up. Needs a multichannel LPCM sink; others downmix.
         // subtitleLanguageHintsByStreamIndex is unused (the engine has no such parameter).
@@ -1284,6 +1334,8 @@ final class AetherPlayer: PlayerProtocol {
         options.preferDualLayerDolbyVision = dv.dualLayer && Self.displaySupportsDolbyVision
         // The engine takes it only for SDR below 1080p and switches it off if it can't keep up.
         options.upscalesLowResolutionVideo = UserDefaults.standard.bool(forKey: Self.upscaleKey)
+        // Settings > Playback > Upscale 1080p: Lanczos for 1080p SDR, which moves it to the engine's own player.
+        if !isLive { options.upscalesFullHDVideo = UserDefaults.standard.bool(forKey: Self.upscaleFullHDKey) }
         // Settings > Playback > Debanding. The engine takes only 8-bit SDR and, for Automatic, only a file whose
         // bitrate is low for its codec; the server's video bitrate is a hint for containers that declare none.
         switch DebandingSetting.current() {
@@ -1746,6 +1798,11 @@ final class AetherPlayer: PlayerProtocol {
     /// it: that backend has no player of its own to ride out a wireless audio
     /// route's start-up latency (see `loadLive`).
     var isOnSoftwareRoute: Bool { engine.videoRoute == .software }
+
+    /// Flips picture enhancement (upscale and deband) in place, with no reload.
+    func togglePictureEnhancements() {
+        engine.setPictureEnhancementsEnabled(!engine.pictureEnhancementsEnabled)
+    }
 
     // MARK: - Tracks
 

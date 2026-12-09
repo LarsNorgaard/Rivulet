@@ -470,6 +470,14 @@ final class LiveTVAetherPlayerViewController: UIViewController {
             }
             .store(in: &cancellables)
 
+        // The Picture Enhancement button: there while an upscale stage exists, glyph follows the switch.
+        Publishers.CombineLatest(aether.$pictureEnhancementsAvailable, aether.$pictureEnhancementsEnabled)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] available, enabled in
+                self?.railView.setEnhanceAvailable(available)
+                self?.railView.setEnhanceActive(enabled)
+            }
+            .store(in: &cancellables)
         // Keep the rail's audio meta line current as the engine reports tracks.
         aether.$audioTracks
             .receive(on: DispatchQueue.main)
@@ -879,6 +887,7 @@ final class LiveTVAetherPlayerViewController: UIViewController {
         railView.onSubtitlesHold = { [weak self] in self?.toggleSubtitles() }
         railView.onAudio = { [weak self] in self?.presentAudioPanel() }
         railView.onQuality = { [weak self] in self?.presentStreamPanel() }
+        railView.onEnhance = { [weak self] in self?.togglePictureEnhancement() }
         railView.onInfo = { [weak self] in self?.presentInfoPanel() }
         railView.onUpNext = { [weak self] in self?.openChannelsFromRail() }
         railView.onScores = { [weak self] in self?.presentScoresPanel() }
@@ -1365,6 +1374,16 @@ final class LiveTVAetherPlayerViewController: UIViewController {
             aether.selectSubtitleTrack(id: track.id)
             railView.showNote(String(localized: "Subtitles on"))
         }
+    }
+
+    /// The rail's Picture Enhancement button: upscale and debanding on or off in place, no reload.
+    private func togglePictureEnhancement() {
+        guard let aether = aetherPlayer else { return }
+        aether.togglePictureEnhancements()
+        railView.showNote(aether.pictureEnhancementsEnabled
+            ? String(localized: "Picture Enhancement: On")
+            : String(localized: "Picture Enhancement: Off"))
+        restartAutoHide()
     }
 
     private func presentAudioPanel() {

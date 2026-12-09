@@ -273,9 +273,17 @@ enum SettingsDescriptorStore {
             icon: "sparkles.tv",
             description: "Sharpens SD and 720p video with Apple's machine learning upscaler. Uses more power, and stops if the Apple TV can't keep up. HDR, Dolby Vision and Live TV are not changed."
         ),
+        "upscaleFullHD": SettingDescriptor(
+            icon: "arrow.up.left.and.arrow.down.right",
+            description: "Scales 1080p SDR video to 4K with Lanczos instead of the Apple TV's bilinear scaling. Moves playback to Rivulet's own player."
+        ),
         "debanding": SettingDescriptor(
             icon: "circle.lefthalf.filled.righthalf.striped.horizontal",
             description: "Smooths banding (stair steps in skies and dark gradients) in low-bitrate SDR video. Automatic only does it for files whose bitrate is low for their codec. HDR and Dolby Vision are never touched."
+        ),
+        "livePictureEnhancement": SettingDescriptor(
+            icon: "wand.and.stars",
+            description: "Sharper upscaling and debanding for live TV channels (720p and 1080i). Uses Apple's super resolution where the Apple TV can keep up, otherwise Lanczos. Can be toggled while watching."
         ),
         "hdrToneMapping": SettingDescriptor(
             icon: "sun.max",

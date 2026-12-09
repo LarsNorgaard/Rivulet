@@ -35968,6 +35968,202 @@
           }
         }
       }
+    },
+    "Live TV Picture Enhancement" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Billedforbedring på live-tv"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildverbesserung für Live-TV"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amélioration de l’image en TV en direct"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Βελτίωση εικόνας ζωντανής τηλεόρασης"
+          }
+        }
+      }
+    },
+    "Upscale 1080p" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opskaler 1080p"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1080p hochskalieren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suréchantillonner 1080p"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αναβάθμιση ανάλυσης 1080p"
+          }
+        }
+      }
+    },
+    "Picture Enhancement" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Billedforbedring"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildverbesserung"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amélioration de l’image"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Βελτίωση εικόνας"
+          }
+        }
+      }
+    },
+    "Picture Enhancement: On" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Billedforbedring: Til"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildverbesserung: Ein"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amélioration de l’image : activée"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Βελτίωση εικόνας: Ενεργή"
+          }
+        }
+      }
+    },
+    "Picture Enhancement: Off" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Billedforbedring: Fra"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildverbesserung: Aus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amélioration de l’image : désactivée"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Βελτίωση εικόνας: Ανενεργή"
+          }
+        }
+      }
+    },
+    "Sharper upscaling and debanding for live TV channels (720p and 1080i). Uses Apple's super resolution where the Apple TV can keep up, otherwise Lanczos. Can be toggled while watching." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skarpere opskalering og debanding af live-tv-kanaler (720p og 1080i). Bruger Apples super-resolution, hvor Apple TV'en kan følge med, ellers Lanczos. Kan slås til og fra, mens du ser."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schärferes Hochskalieren und Debanding für Live-TV-Sender (720p und 1080i). Nutzt Apples Super Resolution, wo das Apple TV mithalten kann, sonst Lanczos. Lässt sich während des Schauens ein- und ausschalten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mise à l’échelle plus nette et réduction du banding pour les chaînes de TV en direct (720p et 1080i). Utilise la super-résolution d’Apple tant que l’Apple TV suit, sinon Lanczos. Peut être activée ou désactivée pendant la lecture."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πιο ευκρινής αναβάθμιση ανάλυσης και μείωση του banding για κανάλια ζωντανής τηλεόρασης (720p και 1080i). Χρησιμοποιεί το super resolution της Apple όπου το Apple TV μπορεί να ανταποκριθεί, αλλιώς Lanczos. Μπορεί να ενεργοποιηθεί ή να απενεργοποιηθεί κατά την παρακολούθηση."
+          }
+        }
+      }
+    },
+    "Scales 1080p SDR video to 4K with Lanczos instead of the Apple TV's bilinear scaling. Moves playback to Rivulet's own player." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skalerer 1080p SDR-video til 4K med Lanczos i stedet for Apple TV'ens bilineære skalering. Flytter afspilningen til Rivulets egen afspiller."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skaliert 1080p-SDR-Video mit Lanczos auf 4K statt mit der bilinearen Skalierung des Apple TV. Verlagert die Wiedergabe in den eigenen Player von Rivulet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Met à l’échelle la vidéo SDR 1080p en 4K avec Lanczos plutôt qu’avec la mise à l’échelle bilinéaire de l’Apple TV. Déplace la lecture vers le lecteur propre à Rivulet."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κλιμακώνει βίντεο SDR 1080p σε 4K με Lanczos αντί για τη διγραμμική κλιμάκωση του Apple TV. Μεταφέρει την αναπαραγωγή στο δικό της πρόγραμμα αναπαραγωγής του Rivulet."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
