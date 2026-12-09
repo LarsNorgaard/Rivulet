@@ -1276,7 +1276,6 @@ final class AetherPlayer: PlayerProtocol {
         options.preferDualLayerDolbyVision = dv.dualLayer && Self.displaySupportsDolbyVision
         // The engine takes it only for SDR below 1080p and switches it off if it can't keep up.
         options.upscalesLowResolutionVideo = UserDefaults.standard.bool(forKey: Self.upscaleKey)
-        // Maps HDR10 highlights (and Dolby Vision shown as HDR10) down to this peak; absent = off.
         // Settings > Playback > Dolby Vision on HDR10 TV: who converts Dolby Vision for a TV without it
         // (this app, or Apple's composer). On a Dolby Vision TV all three stay at the engine defaults.
         let hv = Self.displaySupportsDolbyVision ? nil : DolbyVisionHDR10TVMode.current().hostValues
@@ -1284,6 +1283,7 @@ final class AetherPlayer: PlayerProtocol {
             options.forceDolbyVisionOnNonDVDisplay = hv.forcesAppleDolbyVision
             options.preferHDR10PlusOverForcedDolbyVision = hv.prefersHDR10Plus
         }
+        // Maps HDR10 highlights (and Dolby Vision shown as HDR10) down to this peak; absent = off.
         if let nits = HDRToneMapping.targetNits() {
             options.videoProcessing = VideoProcessingOptions(
                 targetPeakNits: nits, convertsDolbyVisionProfile5: hv?.convertsProfile5 ?? true)
