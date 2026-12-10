@@ -5,10 +5,12 @@
 //  LiveNowCell.swift
 //  Rivulet
 //
-//  One channel in the Now grid: a 16:9 tile with the channel's logo (its name
-//  when there is no logo), and under it what is on, how far through, and what
-//  follows. No programme artwork. `configure(with:)` only changes content, so
-//  the grid can refresh a visible cell every minute without moving focus.
+//  One channel in the Now grid: a 16:9 tile and under it what is on, how far
+//  through, and what follows. The tile shows the channel's logo (its name when
+//  there is no logo) centred; when the current programme has landscape art, the
+//  art fills the tile and the logo moves to the top-leading corner on a dark
+//  gradient. `configure(with:)` only changes content, so the grid can refresh a
+//  visible cell every minute without moving focus.
 //
 
 import UIKit
@@ -19,8 +21,14 @@ final class LiveNowCell: UICollectionViewCell {
     static let tileAspect: CGFloat = 9.0 / 16.0
     /// The text block under the tile: time, title, bar, next line.
     static let textHeight: CGFloat = 132
+    private static let cornerInset: CGFloat = 16
+    private static let cornerLogoHeight: CGFloat = 44
+    private static let cornerLogoMaxWidth: CGFloat = 120
 
     private let tile = UIView()
+    private let artView = UIImageView()
+    private let topShade = UIView()
+    private let topShadeLayer = CAGradientLayer()
     private let logoView = UIImageView()
     private let nameInTile = UILabel()
 
@@ -33,6 +41,13 @@ final class LiveNowCell: UICollectionViewCell {
 
     private var logoTask: Task<Void, Never>?
     private var logoURL: URL?
+    private var artTask: Task<Void, Never>?
+    private var artURL: URL?
+    /// True once the art is on screen and the logo sits in the corner.
+    private var showsArt = false
+    private var centeredConstraints: [NSLayoutConstraint] = []
+    private var cornerConstraints: [NSLayoutConstraint] = []
+    private var cornerLogoWidth: NSLayoutConstraint!
     /// How far through the programme, 0...1; applied against the track's real width on layout.
     private var progressFraction: CGFloat = 0
 
@@ -59,6 +74,16 @@ final class LiveNowCell: UICollectionViewCell {
         contentView.layer.shadowRadius = 24
         contentView.layer.shadowOffset = CGSize(width: 0, height: 16)
 
+        artView.contentMode = .scaleAspectFill
+        artView.clipsToBounds = true
+        artView.alpha = 0
+        topShade.isUserInteractionEnabled = false
+        topShade.alpha = 0
+        topShadeLayer.colors = [UIColor.black.withAlphaComponent(0.55).cgColor, UIColor.clear.cgColor]
+        topShadeLayer.startPoint = CGPoint(x: 0.5, y: 0)
+        topShadeLayer.endPoint = CGPoint(x: 0.5, y: 1)
+        topShade.layer.addSublayer(topShadeLayer)
+
         logoView.contentMode = .scaleAspectFit
         nameInTile.font = .systemFont(ofSize: 34, weight: .bold)
         nameInTile.textColor = .white
@@ -68,7 +93,7 @@ final class LiveNowCell: UICollectionViewCell {
         nameInTile.minimumScaleFactor = 0.5
         nameInTile.lineBreakMode = .byTruncatingTail
         nameInTile.isHidden = true
-        [logoView, nameInTile].forEach {
+        [artView, topShade, logoView, nameInTile].forEach {
             $0.translatesAutoresizingMaskIntoConstraints = false
             tile.addSubview($0)
         }
@@ -106,6 +131,25 @@ final class LiveNowCell: UICollectionViewCell {
             tile.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
             tile.heightAnchor.constraint(equalTo: tile.widthAnchor, multiplier: Self.tileAspect),
 
+            artView.topAnchor.constraint(equalTo: tile.topAnchor),
+            artView.bottomAnchor.constraint(equalTo: tile.bottomAnchor),
+            artView.leadingAnchor.constraint(equalTo: tile.leadingAnchor),
+            artView.trailingAnchor.constraint(equalTo: tile.trailingAnchor),
+
+            topShade.topAnchor.constraint(equalTo: tile.topAnchor),
+            topShade.leadingAnchor.constraint(equalTo: tile.leadingAnchor),
+            topShade.trailingAnchor.constraint(equalTo: tile.trailingAnchor),
+            topShade.heightAnchor.constraint(equalTo: tile.heightAnchor, multiplier: 0.4),
+
+            textStack.topAnchor.constraint(equalTo: tile.bottomAnchor, constant: 16),
+            textStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 4),
+            textStack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -4),
+
+            progressTrack.heightAnchor.constraint(equalToConstant: 4),
+        ])
+
+        // Two placements for the logo / name: centred (no art) and top-leading (art).
+        centeredConstraints = [
             logoView.centerXAnchor.constraint(equalTo: tile.centerXAnchor),
             logoView.centerYAnchor.constraint(equalTo: tile.centerYAnchor),
             logoView.widthAnchor.constraint(equalTo: tile.widthAnchor, multiplier: 0.5),
@@ -114,13 +158,19 @@ final class LiveNowCell: UICollectionViewCell {
             nameInTile.centerYAnchor.constraint(equalTo: tile.centerYAnchor),
             nameInTile.leadingAnchor.constraint(equalTo: tile.leadingAnchor, constant: 24),
             nameInTile.trailingAnchor.constraint(equalTo: tile.trailingAnchor, constant: -24),
+        ]
+        cornerLogoWidth = logoView.widthAnchor.constraint(equalToConstant: Self.cornerLogoMaxWidth)
+        cornerConstraints = [
+            logoView.leadingAnchor.constraint(equalTo: tile.leadingAnchor, constant: Self.cornerInset),
+            logoView.topAnchor.constraint(equalTo: tile.topAnchor, constant: Self.cornerInset),
+            logoView.heightAnchor.constraint(equalToConstant: Self.cornerLogoHeight),
+            cornerLogoWidth,
 
-            textStack.topAnchor.constraint(equalTo: tile.bottomAnchor, constant: 16),
-            textStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 4),
-            textStack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -4),
-
-            progressTrack.heightAnchor.constraint(equalToConstant: 4),
-        ])
+            nameInTile.leadingAnchor.constraint(equalTo: tile.leadingAnchor, constant: Self.cornerInset),
+            nameInTile.trailingAnchor.constraint(equalTo: tile.trailingAnchor, constant: -Self.cornerInset),
+            nameInTile.centerYAnchor.constraint(equalTo: logoView.centerYAnchor),
+        ]
+        NSLayoutConstraint.activate(centeredConstraints)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -128,6 +178,10 @@ final class LiveNowCell: UICollectionViewCell {
     override func layoutSubviews() {
         super.layoutSubviews()
         applyProgress()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        topShadeLayer.frame = topShade.bounds
+        CATransaction.commit()
     }
 
     private func applyProgress() {
@@ -142,6 +196,13 @@ final class LiveNowCell: UICollectionViewCell {
         logoURL = nil
         logoView.image = nil
         nameInTile.isHidden = true
+        artTask?.cancel()
+        artTask = nil
+        artURL = nil
+        artView.image = nil
+        artView.alpha = 0
+        topShade.alpha = 0
+        setArtLayout(false)
         tile.transform = .identity
         layer.zPosition = 0
         contentView.layer.shadowOpacity = 0
@@ -153,6 +214,7 @@ final class LiveNowCell: UICollectionViewCell {
         let channel = entry.channel
         nameInTile.text = channel.name
         loadLogo(channel.logoURL)
+        loadArt(entry.current?.landscapeURL)
 
         if let current = entry.current {
             timeLabel.text = Self.timeRange(current)
@@ -208,7 +270,70 @@ final class LiveNowCell: UICollectionViewCell {
             self.logoTask = nil
             self.logoView.image = image
             self.nameInTile.isHidden = image != nil
+            self.updateCornerLogoWidth()
         }
+    }
+
+    /// The programme's still, when it has one. Same URL again does nothing; a
+    /// different or missing one switches (or falls back to the centred logo).
+    private func loadArt(_ url: URL?) {
+        guard url != artURL else { return }
+        artTask?.cancel()
+        artTask = nil
+        artURL = url
+        guard let url else {
+            guard showsArt else { return }
+            setArtLayout(false)
+            UIView.animate(withDuration: 0.2) {
+                self.artView.alpha = 0
+                self.topShade.alpha = 0
+                self.tile.layoutIfNeeded()
+            } completion: { _ in
+                // A new still may have arrived meanwhile; only clear when still none.
+                if self.artURL == nil { self.artView.image = nil }
+            }
+            return
+        }
+        artTask = Task { [weak self] in
+            let image = await ImageCacheManager.shared.image(for: url, quality: .thumb)
+            guard let self, !Task.isCancelled, self.artURL == url else { return }
+            self.artTask = nil
+            guard let image else { return }
+            self.artView.image = image
+            self.setArtLayout(true)
+            UIView.animate(withDuration: 0.2) {
+                self.artView.alpha = 1
+                self.topShade.alpha = 1
+                self.tile.layoutIfNeeded()
+            }
+        }
+    }
+
+    /// Swaps the logo / name between the centre (no art) and the top-leading corner (art).
+    private func setArtLayout(_ art: Bool) {
+        guard art != showsArt else { return }
+        showsArt = art
+        if art {
+            NSLayoutConstraint.deactivate(centeredConstraints)
+            NSLayoutConstraint.activate(cornerConstraints)
+        } else {
+            NSLayoutConstraint.deactivate(cornerConstraints)
+            NSLayoutConstraint.activate(centeredConstraints)
+        }
+        nameInTile.textAlignment = art ? .left : .center
+        nameInTile.numberOfLines = art ? 1 : 2
+        nameInTile.font = .systemFont(ofSize: art ? 26 : 34, weight: .bold)
+        updateCornerLogoWidth()
+    }
+
+    /// In the corner the logo box hugs the logo's own shape (up to the max
+    /// width), so a narrow logo sits flush with the inset instead of centred in a wide box.
+    private func updateCornerLogoWidth() {
+        var width = Self.cornerLogoMaxWidth
+        if let size = logoView.image?.size, size.height > 0 {
+            width = min(Self.cornerLogoMaxWidth, Self.cornerLogoHeight * size.width / size.height)
+        }
+        cornerLogoWidth.constant = max(width, 1)
     }
 
     // MARK: Focus
