@@ -25,82 +25,24 @@ struct GuideLayoutView: View {
     /// Selected category tab. nil = "All Channels"; otherwise an M3U group title.
     @State private var selectedGroup: String?
 
-    /// Channels for the current source, before category filtering.
-    private var sourceChannels: [UnifiedChannel] {
-        if let sourceId = sourceIdFilter {
-            return dataStore.channels.filter { $0.sourceId == sourceId }
-        }
-        return dataStore.channels
+    /// The channel list and category tabs, shared with the Now grid.
+    private var lineup: LiveChannelLineup {
+        LiveChannelLineup(
+            channels: dataStore.channels, sources: dataStore.sources, sourceIdFilter: sourceIdFilter,
+            favorites: { dataStore.favorites(in: $0) })
     }
 
-    /// Tab title for favourites: Rivulet's, from any source, then the source's
-    /// own (Plex account favourites). Not a `groupTitle`: a favourite keeps
-    /// its tuner group too, and this tab sorts by the order the user arranged
-    /// rather than by channel number.
-    static let favouritesTab = String(localized: "Favorites")
+    /// Tab title for favourites; see `LiveChannelLineup.favouritesTab`.
+    static let favouritesTab = LiveChannelLineup.favouritesTab
 
-    /// Tabs that lead the bar regardless of source order, in this order. A list
-    /// the user curated outranks a source's own grouping — burying "Favourites"
-    /// under F is the kind of correctness that reads as a bug.
-    private static let pinnedGroups = [favouritesTab]
-
-    /// Source tabs, by name, for a combined guide of two or more sources.
-    /// Sources that share a name share a tab.
-    private var sourceTabs: [String: Set<String>] {
-        guard sourceIdFilter == nil else { return [:] }
-        let present = Set(dataStore.channels.map(\.sourceId))
-        let tabs = dataStore.sources
-            .filter { present.contains($0.id) }
-            .reduce(into: [String: Set<String>]()) { $0[$1.displayName, default: []].insert($1.id) }
-        return tabs.count > 1 ? tabs : [:]
-    }
-
-    /// Category tabs: Favorites, then each source by name (#377),
-    /// then group titles in the source's own order (#568). Groups come from an M3U's
-    /// `group-title` and, for Plex, the DVR's tuner name. A source wins a name
-    /// it shares with a group.
-    private var groupTitles: [String] {
-        Self.tabTitles(
-            groups: LiveGroupOrder.titles(in: sourceChannels, sourceOrder: dataStore.sources.map(\.id)),
-            sourceNames: dataStore.sources.map(\.displayName).filter { sourceTabs[$0] != nil },
-            // Offered only when there are favourites, so no empty tab.
-            hasFavorites: !dataStore.favorites(in: sourceChannels).isEmpty)
-    }
+    private var groupTitles: [String] { lineup.groupTitles }
 
     nonisolated static func tabTitles(groups: [String], sourceNames: [String], hasFavorites: Bool) -> [String] {
-        var seen: Set<String> = []
-        let sources = sourceNames.filter { seen.insert($0).inserted }
-        let named = Set(groups.filter { !$0.isEmpty })
-        let pinned = pinnedGroups.filter { hasFavorites || named.contains($0) }
-        var restSeen: Set<String> = []
-        let rest = groups.filter {
-            !$0.isEmpty && !sources.contains($0) && !pinned.contains($0) && restSeen.insert($0).inserted
-        }
-        return pinned + sources.filter { !pinned.contains($0) } + rest
+        LiveChannelLineup.tabTitles(groups: groups, sourceNames: sourceNames, hasFavorites: hasFavorites)
     }
 
     /// Channels shown in the grid: source-filtered, then category-filtered.
-    private var channels: [UnifiedChannel] {
-        // A tab whose channels vanished on a refresh (favourites are best
-        // effort, and a lineup can change) falls back to everything. Filtering
-        // to nothing would replace the grid AND its tab bar with a spinner and
-        // leave no way to pick another tab.
-        guard let group = selectedGroup, groupTitles.contains(group) else { return sourceChannels }
-
-        // Favourites is a view over the flags, not a group match, and it keeps
-        // the user's arrangement instead of the merged channel-number sort
-        // every other tab inherits.
-        if group == Self.favouritesTab {
-            return dataStore.favorites(in: sourceChannels)
-        }
-        if let ids = sourceTabs[group] {
-            return sourceChannels.filter { ids.contains($0.sourceId) }
-        }
-
-        return sourceChannels.filter {
-            $0.groupTitle?.trimmingCharacters(in: .whitespacesAndNewlines) == group
-        }
-    }
+    private var channels: [UnifiedChannel] { lineup.channels(in: selectedGroup) }
 
     /// Timeline width in minutes, tracking the loaded EPG window so the grid
     /// grows as the store fills in more programming. Floors at the initial load
