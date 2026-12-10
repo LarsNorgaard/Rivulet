@@ -22541,6 +22541,26 @@
         }
       }
     },
+    "Recording Now" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optager nu"
+          }
+        }
+      }
+    },
+    "Set to Record" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optages"
+          }
+        }
+      }
+    },
     "Recording" : {
       "localizations" : {
         "da" : {

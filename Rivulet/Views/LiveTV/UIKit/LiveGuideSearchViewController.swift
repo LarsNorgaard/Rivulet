@@ -12,6 +12,7 @@
 //
 
 import UIKit
+import Combine
 
 final class LiveGuideSearchViewController: UIViewController {
 
@@ -106,6 +107,7 @@ private final class LiveGuideSearchResultsViewController: UIViewController {
 
     private let messageLabel = UILabel()
     private let noteLabel = UILabel()
+    private var cancellables = Set<AnyCancellable>()
 
     private enum Metrics {
         static let side: CGFloat = MediaRowMetrics.rowLeading
@@ -176,6 +178,23 @@ private final class LiveGuideSearchResultsViewController: UIViewController {
             collectionView, indexPath, id in
             collectionView.dequeueConfiguredReusableCell(using: registration, for: indexPath, item: id)
         }
+
+        // A recording set or cancelled elsewhere (the menu, the guide) marks
+        // or unmarks the rows on screen, in place so focus stays.
+        LiveTVDataStore.shared.$scheduledRecordings
+            .dropFirst()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.reconfigureVisibleRows() }
+            .store(in: &cancellables)
+    }
+
+    private func reconfigureVisibleRows() {
+        guard dataSource != nil else { return }
+        let ids = collectionView.indexPathsForVisibleItems.compactMap { dataSource.itemIdentifier(for: $0) }
+        guard !ids.isEmpty else { return }
+        var snapshot = dataSource.snapshot()
+        snapshot.reconfigureItems(ids)
+        dataSource.apply(snapshot, animatingDifferences: false)
     }
 
     func show(hits found: [LiveGuideSearchHit], query: String, now: Date, loadedThrough: Date?) {
@@ -236,6 +255,9 @@ private final class LiveGuideSearchCell: UICollectionViewCell {
     private let nameInLogo = UILabel()
     private let timeLabel = UILabel()
     private let nowBadge = UILabel()
+    private let recordIcon = UIImageView()
+    private let recordLabel = UILabel()
+    private let recordBadge = UIStackView()
     private let titleLabel = UILabel()
     private let episodeLabel = UILabel()
 
@@ -295,8 +317,23 @@ private final class LiveGuideSearchCell: UICollectionViewCell {
         nowBadge.setContentHuggingPriority(.required, for: .horizontal)
         nowBadge.setContentCompressionResistancePriority(.required, for: .horizontal)
 
+        // A recording set for this airing: the guide's red.
+        recordIcon.image = UIImage(systemName: "record.circle.fill")
+        recordIcon.tintColor = .systemRed
+        recordIcon.contentMode = .scaleAspectFit
+        recordIcon.setContentHuggingPriority(.required, for: .horizontal)
+        recordLabel.font = .systemFont(ofSize: 20, weight: .semibold)
+        recordLabel.textColor = .systemRed
+        recordLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+        recordBadge.axis = .horizontal
+        recordBadge.alignment = .center
+        recordBadge.spacing = 6
+        recordBadge.addArrangedSubview(recordIcon)
+        recordBadge.addArrangedSubview(recordLabel)
+        recordBadge.isHidden = true
+
         let spacer = UIView()
-        let timeRow = UIStackView(arrangedSubviews: [timeLabel, nowBadge, spacer])
+        let timeRow = UIStackView(arrangedSubviews: [timeLabel, nowBadge, recordBadge, spacer])
         timeRow.axis = .horizontal
         timeRow.alignment = .center
         timeRow.spacing = 14
@@ -347,6 +384,9 @@ private final class LiveGuideSearchCell: UICollectionViewCell {
             episodeLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -28),
             episodeLabel.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
 
+            recordIcon.widthAnchor.constraint(equalToConstant: 22),
+            recordIcon.heightAnchor.constraint(equalToConstant: 22),
+
             nowBadge.widthAnchor.constraint(equalToConstant: 56),
             nowBadge.heightAnchor.constraint(equalToConstant: 30),
         ])
@@ -369,6 +409,10 @@ private final class LiveGuideSearchCell: UICollectionViewCell {
                                            calendar: .current, locale: .current)
         timeLabel.text = "\(day) \(Self.timeFormatter.string(from: hit.program.startTime))"
         nowBadge.isHidden = !hit.isOnNow
+        let recording = LiveTVDataStore.shared.activeRecording(for: hit.program)
+        recordBadge.isHidden = recording == nil
+        recordLabel.text = recording?.status == .recording
+            ? String(localized: "Recording Now") : String(localized: "Set to Record")
         titleLabel.text = hit.program.displayTitle
         if let episode = hit.program.episodeNumber, !episode.isEmpty {
             episodeLabel.text = episode
@@ -381,7 +425,8 @@ private final class LiveGuideSearchCell: UICollectionViewCell {
         loadLogo(hit.channel.logoURL)
 
         isAccessibilityElement = true
-        accessibilityLabel = [hit.channel.name, hit.program.displayTitle, timeLabel.text]
+        accessibilityLabel = [hit.channel.name, hit.program.displayTitle, timeLabel.text,
+                              recording == nil ? nil : recordLabel.text]
             .compactMap { $0 }.joined(separator: ", ")
     }
 
