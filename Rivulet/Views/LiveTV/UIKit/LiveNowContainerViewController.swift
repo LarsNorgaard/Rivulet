@@ -248,6 +248,21 @@ final class LiveNowContainerViewController: UIViewController {
         return [activeChild].compactMap { $0 }
     }
 
+    /// Up from a page must land on the chosen tab. If the engine instead picks
+    /// another segment (the nearest one geometrically), refuse and redirect.
+    override func shouldUpdateFocus(in context: UIFocusUpdateContext) -> Bool {
+        if let next = context.nextFocusedView as? TabSegmentView,
+           let chosen = tabButtons[selectedTab], next !== chosen,
+           tabButtons.values.contains(next) {
+            let fromTab = (context.previouslyFocusedView as? TabSegmentView).map { tabButtons.values.contains($0) } ?? false
+            if !fromTab {
+                DispatchQueue.main.async { [weak self] in self?.focusTabs() }
+                return false
+            }
+        }
+        return super.shouldUpdateFocus(in: context)
+    }
+
     override func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {
         super.didUpdateFocus(in: context, with: coordinator)
         // On a tab the guide carries Down into the page; on the page it
