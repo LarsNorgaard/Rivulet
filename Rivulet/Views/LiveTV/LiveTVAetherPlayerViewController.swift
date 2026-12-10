@@ -2537,7 +2537,9 @@ final class LiveTVAetherPlayerViewController: UIViewController {
                 // reads a TS stream AVPlayer refused (#770) and opens anything else natively.
                 let retryURL = Self.forcingDirectStream(freshURL)
                 do {
-                    aetherPlayer?.stop()
+                    // Another load follows on this engine: keep the TV's mode, or a
+                    // 50 Hz channel flips to 59.94 Hz and back around the retry.
+                    aetherPlayer?.stop(resetDisplayCriteria: false)
                     try await aetherPlayer?.loadLive(url: retryURL,
                                                      headers: LiveTVClientIdentity.streamHeaders(for: channel),
                                                      forceEngineDemux: true)
