@@ -257,7 +257,7 @@ actor TvheadendService {
             return TvheadendEvent(eventId: eventId, channelUUID: channel,
                                   start: Date(timeIntervalSince1970: start), stop: Date(timeIntervalSince1970: stop),
                                   title: title, subtitle: string(entry["subtitle"]),
-                                  description: string(entry["description"]) ?? string(entry["summary"]),
+                                  description: EPGText.description(string(entry["description"]) ?? string(entry["summary"])),
                                   episode: string(entry["episodeOnscreen"]),
                                   seriesLink: string(entry["serieslinkUri"]),
                                   isNew: (entry["new"] as? NSNumber)?.boolValue ?? false,

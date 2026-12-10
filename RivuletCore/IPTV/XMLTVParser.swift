@@ -360,7 +360,7 @@ private nonisolated final class XMLTVInternalParser: NSObject, XMLParserDelegate
                     stop: stop,
                     title: currentTitle,
                     subtitle: currentSubtitle.isEmpty ? nil : currentSubtitle,
-                    description: currentDescription.isEmpty ? nil : currentDescription,
+                    description: EPGText.description(currentDescription),
                     category: currentCategory.isEmpty ? nil : currentCategory,
                     icon: currentProgramIcon,
                     posterIcon: Self.posterIcon(from: currentProgramIcons),
