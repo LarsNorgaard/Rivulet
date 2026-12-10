@@ -61,6 +61,11 @@ final class LiveNowViewController: UIViewController {
     /// for one of those is not leaving Live TV, so the corner player is not
     /// stopped for it.
     private var isCoveredByModal = false
+    /// The corner channel the page was showing when it left the screen for
+    /// another tab: it comes back on return (see `restoreMini`).
+    private var resumeChannel: UnifiedChannel?
+    /// The unseen player rejoining that channel for the corner, while it joins.
+    private weak var restoringPlayer: LiveTVAetherPlayerViewController?
 
     private static let columns = 3
 
@@ -142,6 +147,11 @@ final class LiveNowViewController: UIViewController {
         super.viewDidAppear(animated)
         // Again on each appear: handlers are asked newest first.
         MenuPressInterceptor.register(self)
+        // Back from another tab: the corner channel that stopped there starts again.
+        if let channel = resumeChannel {
+            resumeChannel = nil
+            if miniSession == nil, presentedViewController == nil { restoreMini(channel) }
+        }
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -151,6 +161,9 @@ final class LiveNowViewController: UIViewController {
         minuteTimer = nil
         // Another tab or page: the corner channel ends here, as in What's On.
         if !isCoveredByModal {
+            // Remember the channel, so coming back to this tab restarts it.
+            resumeChannel = miniSession?.channel
+            abortRestore()
             stopMini()
         }
     }
@@ -416,6 +429,13 @@ final class LiveNowViewController: UIViewController {
     /// Full screen on the glass rail. The corner channel comes back
     /// as it is; any other channel replaces it.
     func play(_ channel: UnifiedChannel) {
+        resumeChannel = nil
+        // A corner rejoin still in flight gives way first: it holds the presentation.
+        if let hidden = restoringPlayer {
+            restoringPlayer = nil
+            hidden.dismiss(animated: false) { [weak self] in self?.play(channel) }
+            return
+        }
         var adopting: LiveTVSessionHandoff?
         if let mini = takeMini() {
             if mini.channel.id == channel.id {
@@ -494,6 +514,42 @@ final class LiveNowViewController: UIViewController {
         // Still watching, only smaller: no screensaver over it.
         UIApplication.shared.isIdleTimerDisabled = true
         onCornerPlayerChange?()
+    }
+
+    /// Rejoin `channel` for the corner player after another tab stopped it.
+    /// The full-screen player does the join, unseen (`startsMinimized`), and
+    /// hands the session back through `onMinimize`, as it does for a viewer
+    /// leaving it: one path into the corner, no second player setup.
+    private func restoreMini(_ channel: UnifiedChannel) {
+        let player = LiveTVAetherPlayerViewController(channel: channel)
+        player.startsMinimized = true
+        player.modalPresentationStyle = .overFullScreen
+        player.onMinimize = { [weak self, weak player] session in
+            // Only the rejoin this page is still waiting for may take the corner.
+            guard let self, player != nil, self.restoringPlayer === player,
+                  self.isViewLoaded, self.view.window != nil, self.miniSession == nil else {
+                session.stop()
+                return
+            }
+            self.restoringPlayer = nil
+            self.showMini(session)
+        }
+        restoringPlayer = player
+        present(player, animated: false)
+        // A join that never finishes must not hold the page: give up quietly.
+        Task { @MainActor [weak self, weak player] in
+            try? await Task.sleep(for: .seconds(20))
+            guard let self, let player, self.restoringPlayer === player else { return }
+            self.restoringPlayer = nil
+            player.dismiss(animated: false)
+        }
+    }
+
+    /// Drop a corner rejoin that has not finished: its session is stopped.
+    private func abortRestore() {
+        guard let hidden = restoringPlayer else { return }
+        restoringPlayer = nil
+        hidden.dismiss(animated: false)
     }
 
     /// Hand the corner session to someone else, leaving the corner empty.

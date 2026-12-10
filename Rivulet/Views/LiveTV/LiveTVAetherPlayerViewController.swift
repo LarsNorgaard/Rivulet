@@ -267,6 +267,11 @@ final class LiveTVAetherPlayerViewController: UIViewController {
     /// guide's corner) instead of stopping it, when the host offers a place.
     /// The session is handed over running; the player then closes.
     var onMinimize: ((LiveTVSessionHandoff) -> Void)?
+    /// Joins unseen, then leaves through the same minimize hand-off as a
+    /// viewer pressing Menu: the host's corner player picks the channel up
+    /// again without the full-screen picture ever showing. Present it
+    /// `.overFullScreen` so the host page stays on screen behind it.
+    var startsMinimized = false
 
     /// Multiview from the rail: the running session moves into the first
     /// tile. The host presents multiview once this player has closed.
@@ -308,6 +313,8 @@ final class LiveTVAetherPlayerViewController: UIViewController {
         Self.debugCurrent = self
         #endif
         view.backgroundColor = .black
+        // Unseen (and so not focusable) while it only joins for the corner.
+        if startsMinimized { view.alpha = 0 }
 
         engineSurfaceView.frame = view.bounds
         engineSurfaceView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -445,6 +452,10 @@ final class LiveTVAetherPlayerViewController: UIViewController {
                 guard let self else { return }
                 self.loadingSpinner.stopAnimating()
                 self.finishJoinTelemetry { $0.joined(codec: self.aetherPlayer?.sourceVideoCodecName) }
+                if self.startsMinimized {
+                    self.startsMinimized = false
+                    self.leavePlayer(animated: false)
+                }
             }
             .store(in: &cancellables)
 
