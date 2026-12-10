@@ -36045,6 +36045,26 @@
         }
       }
     },
+    "Decomb Deinterlacing" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bevar hele billeder ved deinterlacing"
+          }
+        }
+      }
+    },
+    "Rebuilds whole pictures in interlaced broadcasts that were filmed progressively, such as news and studio shows, so moving scenes keep their full detail. Takes effect from the next channel or title." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genskaber hele billeder i interlacede udsendelser, der er optaget progressivt, fx nyheder og studieprogrammer, så detaljerne bevares, når billedet bevæger sig. Gælder fra næste kanal eller titel."
+          }
+        }
+      }
+    },
     "Live TV Picture Enhancement" : {
       "localizations" : {
         "da" : {

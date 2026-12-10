@@ -979,6 +979,8 @@ final class AetherPlayer: PlayerProtocol {
             options.liveJoinProfile = .fastZap
             options.audioDelaySeconds = AudioSync.seconds()
             options.audioShaping = Self.audioShaping()
+            // Settings > Playback > Decomb Deinterlacing, read per load so a `-deinterlaceDecomb YES` launch argument works.
+            options.deinterlaceDecomb = UserDefaults.standard.bool(forKey: Self.deinterlaceDecombKey)
             // Settings > Playback > Live TV Picture Enhancement. Fullscreen only (see `liveRoute`);
             // the engine measures a live stream's bitrate itself for the Automatic debanding rule.
             if role == .fullscreen && Self.livePictureEnhancementIsOn() {
@@ -1142,6 +1144,9 @@ final class AetherPlayer: PlayerProtocol {
     static func livePictureEnhancementIsOn(defaults: UserDefaults = .standard) -> Bool {
         defaults.object(forKey: livePictureEnhancementKey) as? Bool ?? true
     }
+
+    /// Decomb deinterlacing of interlaced sources (device-local); absent = off.
+    static let deinterlaceDecombKey = "deinterlaceDecomb"
 
     /// Debanding of low-bitrate SDR video (`DebandingSetting`); absent = automatic.
     static let debandingKey = DebandingSetting.key
@@ -1344,6 +1349,8 @@ final class AetherPlayer: PlayerProtocol {
         case .always: options.debanding = .always
         }
         options.sourceVideoBitrateKbps = sourceVideoBitrateKbps
+        // Settings > Playback > Decomb Deinterlacing; read per load so a `-deinterlaceDecomb YES` launch argument works.
+        options.deinterlaceDecomb = UserDefaults.standard.bool(forKey: Self.deinterlaceDecombKey)
         // Settings > Playback > Dolby Vision on HDR10 TV: who converts Dolby Vision for a TV without it
         // (this app, or Apple's composer). On a Dolby Vision TV all three stay at the engine defaults.
         let hv = Self.displaySupportsDolbyVision ? nil : DolbyVisionHDR10TVMode.current().hostValues
