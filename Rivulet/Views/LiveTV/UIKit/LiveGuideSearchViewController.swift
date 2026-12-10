@@ -270,7 +270,10 @@ private final class LiveGuideSearchCell: UICollectionViewCell {
         nameInLogo.font = .systemFont(ofSize: 20, weight: .bold)
         nameInLogo.textColor = .white
         nameInLogo.textAlignment = .center
-        nameInLogo.numberOfLines = 2
+        nameInLogo.numberOfLines = 1
+        nameInLogo.adjustsFontSizeToFitWidth = true
+        nameInLogo.minimumScaleFactor = 0.5
+        nameInLogo.lineBreakMode = .byTruncatingTail
         nameInLogo.isHidden = true
         [logoView, nameInLogo].forEach {
             $0.translatesAutoresizingMaskIntoConstraints = false

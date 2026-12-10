@@ -64,6 +64,9 @@ final class LiveNowCell: UICollectionViewCell {
         nameInTile.textColor = .white
         nameInTile.textAlignment = .center
         nameInTile.numberOfLines = 2
+        nameInTile.adjustsFontSizeToFitWidth = true
+        nameInTile.minimumScaleFactor = 0.5
+        nameInTile.lineBreakMode = .byTruncatingTail
         nameInTile.isHidden = true
         [logoView, nameInTile].forEach {
             $0.translatesAutoresizingMaskIntoConstraints = false
