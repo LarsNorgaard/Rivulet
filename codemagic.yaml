@@ -1,4 +1,41 @@
 workflows:
+  rivulet-tvos-unsigned:
+    name: Rivulet tvOS unsigned (self-build)
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    environment:
+      xcode: 27.2
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: 'build-*'
+          include: true
+      cancel_previous_builds: true
+    scripts:
+      - name: Turn on FEL and height audio
+        script: |
+          python3 Scripts/enthusiast-build.py --fel --height-audio
+          cp RivuletCore/Config/Secrets.swift.template RivuletCore/Config/Secrets.swift
+      - name: Build Rivulet (Release, Apple TV, unsigned)
+        script: |
+          xcodebuild \
+            -project Rivulet.xcodeproj \
+            -scheme "Rivulet" \
+            -configuration Release \
+            -destination 'generic/platform=tvOS' \
+            -derivedDataPath build \
+            -quiet \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+      - name: Package the IPA
+        script: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-appletvos/Rivulet.app Payload/
+          zip -qry Rivulet-unsigned.ipa Payload
+    artifacts:
+      - Rivulet-unsigned.ipa
+
   rivulet-tvos-testflight:
     name: Rivulet tvOS → TestFlight
     instance_type: mac_mini_m2
