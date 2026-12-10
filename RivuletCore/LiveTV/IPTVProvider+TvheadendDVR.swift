@@ -13,9 +13,15 @@
 import Foundation
 
 extension IPTVProvider {
-    /// Signed in, and not known to lack DVR rights.
+    /// A signed-in source records unless the server refused it. A source with
+    /// no login records only when the server said anonymous users may.
     nonisolated var tvheadendSupportsRecording: Bool {
-        tvheadendAccount?.isSignedIn == true && tvheadendCanRecord != false
+        guard let account = tvheadendAccount else { return false }
+        return Self.tvheadendRecords(signedIn: account.isSignedIn, canRecord: tvheadendCanRecord)
+    }
+
+    nonisolated static func tvheadendRecords(signedIn: Bool, canRecord: Bool?) -> Bool {
+        signedIn ? canRecord != false : canRecord == true
     }
 
     func tvheadendRecordOptions(for program: UnifiedProgram, on channel: UnifiedChannel) throws -> [LiveTVRecordOption] {

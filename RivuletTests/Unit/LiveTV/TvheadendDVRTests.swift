@@ -208,11 +208,29 @@ final class TvheadendDVRTests: XCTestCase {
 
     // MARK: Gate
 
-    func test_supportsRecording_anonymousFalse_signedInTrue_storedFalseWins() {
-        XCTAssertFalse(provider(nil).supportsRecording)
+    func test_supportsRecording_signedIn_unlessRefused() {
         XCTAssertTrue(provider().supportsRecording)
         XCTAssertTrue(provider(canRecord: true).supportsRecording)
         XCTAssertFalse(provider(canRecord: false).supportsRecording)
+    }
+
+    func test_supportsRecording_anonymous_onlyWhenServerAllowed() {
+        XCTAssertTrue(provider(nil, canRecord: true).supportsRecording)
+        XCTAssertFalse(provider(nil, canRecord: nil).supportsRecording)
+        XCTAssertFalse(provider(nil, canRecord: false).supportsRecording)
+    }
+
+    func test_setTvheadendCanRecord_enablesAnonymousSource() {
+        let source = provider(nil)
+        XCTAssertFalse(source.supportsRecording)
+        source.setTvheadendCanRecord(true)
+        XCTAssertTrue(source.supportsRecording)
+    }
+
+    func test_canRecord_anonymousLoginRequiredIsFalse() async {
+        mock("api/dvr/entry/grid?limit=1", status: 401)
+        let answer = await service(signedIn: false).canRecord()
+        XCTAssertEqual(answer, false)
     }
 
     func test_canRecord_fromDVRGridStatus() async {

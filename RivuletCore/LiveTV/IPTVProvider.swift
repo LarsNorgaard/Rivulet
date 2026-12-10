@@ -10,6 +10,7 @@
 
 import Foundation
 import Sentry
+import os
 
 /// LiveTVProvider implementation for IPTV sources
 actor IPTVProvider: LiveTVProvider {
@@ -40,9 +41,15 @@ actor IPTVProvider: LiveTVProvider {
     let dispatcharrService: DispatcharrService?
     let xtreamService: XtreamService?
     let tvheadendService: TvheadendService?
-    /// Whether the Tvheadend login may record, checked when the source was added;
-    /// nil when unknown.
-    nonisolated let tvheadendCanRecord: Bool?
+    /// Whether the Tvheadend login (or, with none, anonymous access) may record;
+    /// nil when unknown. Checked when the source was added, and again at launch
+    /// for a source that never got an answer.
+    nonisolated var tvheadendCanRecord: Bool? { canRecordBox.withLock { $0 } }
+    private nonisolated let canRecordBox = OSAllocatedUnfairLock<Bool?>(initialState: nil)
+
+    nonisolated func setTvheadendCanRecord(_ value: Bool?) {
+        canRecordBox.withLock { $0 = value }
+    }
 
     /// A guide named in the playlist's own header, used when none was entered.
     private var playlistGuideURL: URL?
@@ -104,7 +111,6 @@ actor IPTVProvider: LiveTVProvider {
                                                      channelProfile: profile)
         self.xtreamService = nil
         self.tvheadendService = nil
-        self.tvheadendCanRecord = nil
         self.m3uURL = DispatcharrService.outputURL(base: cleanedURL, kind: "m3u",
                                                    channelProfile: profile)
         self.epgURL = DispatcharrService.outputURL(base: cleanedURL, kind: "epg",
@@ -122,7 +128,6 @@ actor IPTVProvider: LiveTVProvider {
         self.dispatcharrService = nil
         self.xtreamService = nil
         self.tvheadendService = nil
-        self.tvheadendCanRecord = nil
         self.m3uURL = m3uURL
         self.epgURL = epgURL
     }
@@ -139,7 +144,6 @@ actor IPTVProvider: LiveTVProvider {
         self.dispatcharrService = nil
         self.xtreamService = service
         self.tvheadendService = nil
-        self.tvheadendCanRecord = nil
         self.m3uURL = nil
         self.epgURL = service.guideURL
     }
@@ -158,9 +162,9 @@ actor IPTVProvider: LiveTVProvider {
         self.dispatcharrService = nil
         self.xtreamService = nil
         self.tvheadendService = TvheadendService(account: account, session: session)
-        self.tvheadendCanRecord = canRecord
         self.m3uURL = nil
         self.epgURL = nil
+        canRecordBox.withLock { $0 = canRecord }
     }
 
     nonisolated var tvheadendAccount: TvheadendAccount? { tvheadendService?.account }

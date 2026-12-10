@@ -292,7 +292,7 @@ struct LiveTVSourceConnector {
         } catch {
             throw LiveTVConnectError.source(Self.tvheadendFailureCopy(for: error))
         }
-        let canRecord = request.account.isSignedIn ? await request.service.canRecord() : nil
+        let canRecord = await request.service.canRecord()
         let store = LiveTVDataStore.shared
         await store.addTvheadendSource(account: request.account, name: name.isEmpty ? Self.defaultTvheadendName : name,
                                        canRecord: canRecord)

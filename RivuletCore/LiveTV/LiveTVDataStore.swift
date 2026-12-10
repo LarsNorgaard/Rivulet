@@ -541,6 +541,25 @@ class LiveTVDataStore: ObservableObject {
         applyProfileRestrictions()
         listSources()
         if configs.contains(where: { $0.type == "plex" }) { saveSources() }
+        probeTvheadendRecording()
+    }
+
+    /// A Tvheadend source saved before its recording rights were known (added
+    /// without a login, or by an older build) asks the server once at launch.
+    private func probeTvheadendRecording() {
+        let pending = providers.values.compactMap { $0 as? IPTVProvider }.filter { provider in
+            provider.tvheadendService != nil && provider.tvheadendCanRecord == nil
+        }
+        guard !pending.isEmpty else { return }
+        Task { [weak self] in
+            var changed = false
+            for provider in pending {
+                guard let service = provider.tvheadendService, let answer = await service.canRecord() else { continue }
+                provider.setTvheadendCanRecord(answer)
+                changed = true
+            }
+            if changed { self?.saveSources() }
+        }
     }
 
     /// Moves IPTV sources out of a content-limited profile's reach, and back. True when that changed anything.

@@ -88,13 +88,16 @@ extension TvheadendService {
         try await dvr { try await self.post("api/idnode/delete", ["uuid": uuid]) }
     }
 
-    /// Whether this login may record: the DVR list answers 403 when it may not.
+    /// Whether this login (or anonymous access, with none) may record: the DVR
+    /// list answers 403 when it may not, and 401 when it wants a login.
     /// nil when the server could not say.
     func canRecord() async -> Bool? {
         do {
             _ = try await json(url("api/dvr/entry/grid", ["limit": "1"]))
             return true
         } catch TvheadendError.forbidden {
+            return false
+        } catch TvheadendError.loginRequired {
             return false
         } catch {
             return nil
