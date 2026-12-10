@@ -18,6 +18,9 @@ final class LiveNowViewController: UIViewController {
 
     private let sourceIdFilter: String?
 
+    /// Asks the host to put focus on its tab track.
+    var onRequestTabs: (() -> Void)?
+
     // Header strip: the category button, and the corner player when there is one.
     private let categoryButton = UIButton(type: .system)
     private let miniPlayer = LiveMiniPlayerView()
@@ -155,6 +158,20 @@ final class LiveNowViewController: UIViewController {
             return [top]
         }
         return [collectionView].compactMap { $0 }
+    }
+
+    /// The corner player is a focus stop sitting right above the right column,
+    /// so Up from a first-row tile there lands on it, and the tab track above
+    /// it (a guide across the page, behind the player's frame) is never asked.
+    /// Up from the top row means the tabs: refuse the corner player and send
+    /// focus there. The corner player stays reachable from the tabs and by Menu.
+    override func shouldUpdateFocus(in context: UIFocusUpdateContext) -> Bool {
+        if context.focusHeading == .up, context.nextFocusedView === miniPlayer,
+           let previous = context.previouslyFocusedView, previous.isDescendant(of: collectionView) {
+            DispatchQueue.main.async { [weak self] in self?.onRequestTabs?() }
+            return false
+        }
+        return super.shouldUpdateFocus(in: context)
     }
 
     override func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {

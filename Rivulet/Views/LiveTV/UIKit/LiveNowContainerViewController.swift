@@ -5,12 +5,106 @@
 //  LiveNowContainerViewController.swift
 //  Rivulet
 //
-//  The Live TV "Now" layout: a row of three tabs (Now, TV Guide, Search) over
+//  The Live TV "Now" layout: a top bar (title and clock on the left, one
+//  segmented track of three tabs, Now, TV Guide and Search, on the right) over
 //  the page each one shows. Always opens on Now. The guide is the existing
 //  SwiftUI page, handed in as a whole-page child so this file stays UIKit.
 //
 
 import UIKit
+
+/// One segment of the tab track. Drawn by hand so the system focus platter
+/// does not sit on top of it: selected is a white capsule, focus lifts.
+private final class TabSegmentView: UIControl {
+    private let label = UILabel()
+
+    /// The tab whose page is showing.
+    var isChosen = false {
+        didSet { refresh() }
+    }
+
+    init(title: String) {
+        super.init(frame: .zero)
+        label.text = title
+        label.textAlignment = .center
+        label.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(label)
+        NSLayoutConstraint.activate([
+            label.topAnchor.constraint(equalTo: topAnchor),
+            label.bottomAnchor.constraint(equalTo: bottomAnchor),
+            label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 30),
+            label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -30),
+        ])
+        layer.shadowColor = UIColor.black.cgColor
+        layer.shadowOffset = CGSize(width: 0, height: 10)
+        layer.shadowRadius = 16
+        refresh()
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override var canBecomeFocused: Bool { true }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        layer.cornerRadius = bounds.height / 2
+    }
+
+    override func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {
+        super.didUpdateFocus(in: context, with: coordinator)
+        coordinator.addCoordinatedAnimations({ [weak self] in
+            self?.refresh()
+        }, completion: nil)
+    }
+
+    // A select press is this control's own action; the others go on up.
+    override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+        if presses.contains(where: { $0.type == .select }) { return }
+        super.pressesBegan(presses, with: event)
+    }
+
+    override func pressesEnded(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+        if presses.contains(where: { $0.type == .select }) {
+            sendActions(for: .primaryActionTriggered)
+            return
+        }
+        super.pressesEnded(presses, with: event)
+    }
+
+    override func pressesCancelled(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+        if presses.contains(where: { $0.type == .select }) { return }
+        super.pressesCancelled(presses, with: event)
+    }
+
+    private func refresh() {
+        let focused = isFocused
+        if isChosen {
+            backgroundColor = .white
+            label.textColor = .black
+            label.font = .systemFont(ofSize: 29, weight: .medium)
+        } else {
+            backgroundColor = focused ? UIColor.white.withAlphaComponent(0.25) : .clear
+            label.textColor = UIColor.white.withAlphaComponent(0.8)
+            label.font = .systemFont(ofSize: 29, weight: .regular)
+        }
+        transform = focused ? CGAffineTransform(scaleX: 1.06, y: 1.06) : .identity
+        layer.shadowOpacity = focused ? 0.35 : 0
+    }
+}
+
+/// The capsule that holds the segments. Focus entering it lands on the chosen one.
+private final class TabTrackView: UIView {
+    weak var preferredSegment: UIView?
+
+    override var preferredFocusEnvironments: [UIFocusEnvironment] {
+        [preferredSegment].compactMap { $0 }
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        layer.cornerRadius = bounds.height / 2
+    }
+}
 
 final class LiveNowContainerViewController: UIViewController {
 
@@ -29,15 +123,24 @@ final class LiveNowContainerViewController: UIViewController {
     private let sourceIdFilter: String?
     private let makeGuide: () -> UIViewController
 
+    private let titleLabel = UILabel()
+    private let tabTrack = TabTrackView()
     private let tabRow = UIStackView()
-    private var tabButtons: [Tab: UIButton] = [:]
+    private var tabButtons: [Tab: TabSegmentView] = [:]
+    private var clockTimer: Timer?
+    /// Set while the focus is being sent to the tab track from the page.
+    private var pendingTabFocus = false
     private let childContainer = UIView()
-    /// Sits across the page under the tab row, so Up from a tile far to the
-    /// right still lands on the row (whose buttons sit at the left). Off while
+    /// Sits across the page under the tab track, so Up from a tile far to the
+    /// left still lands on the track (which sits at the right). Off while
     /// a tab has focus (see `didUpdateFocus`).
     private let tabGuide = UIFocusGuide()
 
-    private lazy var nowViewController = LiveNowViewController(sourceIdFilter: sourceIdFilter)
+    private lazy var nowViewController: LiveNowViewController = {
+        let controller = LiveNowViewController(sourceIdFilter: sourceIdFilter)
+        controller.onRequestTabs = { [weak self] in self?.focusTabs() }
+        return controller
+    }()
     private var guideViewController: UIViewController?
     private var searchViewController: LiveGuideSearchViewController?
 
@@ -49,7 +152,9 @@ final class LiveNowContainerViewController: UIViewController {
     private enum Metrics {
         static let side: CGFloat = MediaRowMetrics.rowLeading
         static let top: CGFloat = 20
+        /// The track: 54 pt segments with 6 pt around them.
         static let buttonHeight: CGFloat = 66
+        static let trackPadding: CGFloat = 6
         static let bottom: CGFloat = 12
     }
 
@@ -67,11 +172,21 @@ final class LiveNowContainerViewController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = UIColor(white: 0.06, alpha: 1)
 
+        titleLabel.font = .systemFont(ofSize: 29, weight: .regular)
+        titleLabel.textColor = UIColor.white.withAlphaComponent(0.6)
+        titleLabel.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(titleLabel)
+        updateClock()
+
+        tabTrack.backgroundColor = UIColor.white.withAlphaComponent(0.10)
+        tabTrack.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(tabTrack)
+
         tabRow.axis = .horizontal
-        tabRow.spacing = 16
-        tabRow.alignment = .center
+        tabRow.spacing = 0
+        tabRow.alignment = .fill
         tabRow.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(tabRow)
+        tabTrack.addSubview(tabRow)
         for tab in Tab.allCases {
             let button = makeTabButton(tab)
             tabButtons[tab] = button
@@ -84,15 +199,24 @@ final class LiveNowContainerViewController: UIViewController {
         view.addLayoutGuide(tabGuide)
 
         NSLayoutConstraint.activate([
-            tabRow.topAnchor.constraint(equalTo: view.topAnchor, constant: Metrics.top),
-            tabRow.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: Metrics.side),
+            tabTrack.topAnchor.constraint(equalTo: view.topAnchor, constant: Metrics.top),
+            tabTrack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -Metrics.side),
+            tabTrack.heightAnchor.constraint(equalToConstant: Metrics.buttonHeight),
 
-            childContainer.topAnchor.constraint(equalTo: tabRow.bottomAnchor, constant: Metrics.bottom),
+            tabRow.topAnchor.constraint(equalTo: tabTrack.topAnchor, constant: Metrics.trackPadding),
+            tabRow.bottomAnchor.constraint(equalTo: tabTrack.bottomAnchor, constant: -Metrics.trackPadding),
+            tabRow.leadingAnchor.constraint(equalTo: tabTrack.leadingAnchor, constant: Metrics.trackPadding),
+            tabRow.trailingAnchor.constraint(equalTo: tabTrack.trailingAnchor, constant: -Metrics.trackPadding),
+
+            titleLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: Metrics.side),
+            titleLabel.centerYAnchor.constraint(equalTo: tabTrack.centerYAnchor),
+
+            childContainer.topAnchor.constraint(equalTo: tabTrack.bottomAnchor, constant: Metrics.bottom),
             childContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             childContainer.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             childContainer.bottomAnchor.constraint(equalTo: view.bottomAnchor),
 
-            tabGuide.topAnchor.constraint(equalTo: tabRow.bottomAnchor),
+            tabGuide.topAnchor.constraint(equalTo: tabTrack.bottomAnchor),
             tabGuide.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             tabGuide.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             tabGuide.heightAnchor.constraint(equalToConstant: Metrics.bottom),
@@ -102,35 +226,63 @@ final class LiveNowContainerViewController: UIViewController {
         show(.now)
     }
 
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        updateClock()
+        startClockTimer()
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        clockTimer?.invalidate()
+        clockTimer = nil
+    }
+
     override var preferredFocusEnvironments: [UIFocusEnvironment] {
-        [activeChild].compactMap { $0 }
+        if pendingTabFocus, let button = tabButtons[selectedTab] { return [button] }
+        return [activeChild].compactMap { $0 }
     }
 
     override func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {
         super.didUpdateFocus(in: context, with: coordinator)
         // The guide only catches Up from the page. On a tab it would catch
         // Down and hand focus straight back to the tab.
-        let onTab = (context.nextFocusedView as? UIButton).map { button in tabButtons.values.contains(button) } ?? false
+        let onTab = (context.nextFocusedView as? TabSegmentView).map { segment in tabButtons.values.contains(segment) } ?? false
         tabGuide.isEnabled = !onTab
     }
 
     // MARK: - Tabs
 
-    private func makeTabButton(_ tab: Tab) -> UIButton {
-        let button = UIButton(type: .system)
-        button.configurationUpdateHandler = { button in
-            var configuration = button.isSelected ? UIButton.Configuration.filled() : UIButton.Configuration.gray()
-            configuration.title = tab.title
-            configuration.cornerStyle = .capsule
-            configuration.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 32, bottom: 12, trailing: 32)
-            configuration.baseForegroundColor = button.isSelected ? .black : .white
-            if button.isSelected { configuration.baseBackgroundColor = .white }
-            button.configuration = configuration
+    private func makeTabButton(_ tab: Tab) -> TabSegmentView {
+        let segment = TabSegmentView(title: tab.title)
+        segment.addAction(UIAction { [weak self] _ in self?.select(tab) }, for: .primaryActionTriggered)
+        segment.translatesAutoresizingMaskIntoConstraints = false
+        return segment
+    }
+
+    /// Title and the time, to the minute.
+    private func updateClock() {
+        let time = Date().formatted(Date.FormatStyle().hour().minute())
+        titleLabel.text = "\(String(localized: "Live TV")) \u{00B7} \(time)"
+    }
+
+    private func startClockTimer() {
+        clockTimer?.invalidate()
+        let nextMinute = Calendar.current.nextDate(after: Date(), matching: DateComponents(second: 0),
+                                                   matchingPolicy: .nextTime) ?? Date().addingTimeInterval(60)
+        let timer = Timer(fire: nextMinute, interval: 60, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.updateClock() }
         }
-        button.addAction(UIAction { [weak self] _ in self?.select(tab) }, for: .primaryActionTriggered)
-        button.heightAnchor.constraint(equalToConstant: Metrics.buttonHeight).isActive = true
-        button.translatesAutoresizingMaskIntoConstraints = false
-        return button
+        RunLoop.main.add(timer, forMode: .common)
+        clockTimer = timer
+    }
+
+    /// Up from the page, sent to the chosen tab.
+    private func focusTabs() {
+        pendingTabFocus = true
+        setNeedsFocusUpdate()
+        updateFocusIfNeeded()
+        pendingTabFocus = false
     }
 
     /// A chosen tab: show its page and move focus into it.
@@ -165,7 +317,7 @@ final class LiveNowContainerViewController: UIViewController {
 
     private func show(_ tab: Tab) {
         selectedTab = tab
-        for (key, button) in tabButtons { button.isSelected = key == tab }
+        for (key, button) in tabButtons { button.isChosen = key == tab }
 
         let next = page(for: tab)
         if let old = activeChild, old !== next {
@@ -187,6 +339,7 @@ final class LiveNowContainerViewController: UIViewController {
     private func updateTabGuide() {
         if let button = tabButtons[selectedTab] {
             tabGuide.preferredFocusEnvironments = [button]
+            tabTrack.preferredSegment = button
         }
     }
 
