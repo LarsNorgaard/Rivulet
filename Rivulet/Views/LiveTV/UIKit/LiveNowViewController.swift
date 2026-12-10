@@ -270,7 +270,8 @@ final class LiveNowViewController: UIViewController {
     }
 
     private func setHeaderHeight(mini: Bool) {
-        headerHeight.constant = mini ? Metrics.miniHeader : Metrics.plainHeader
+        // Always room for the corner player, so the grid never moves when it comes or goes.
+        headerHeight.constant = Metrics.miniHeader
         view.layoutIfNeeded()
     }
 
@@ -306,7 +307,7 @@ final class LiveNowViewController: UIViewController {
         view.addSubview(collectionView)
 
         view.addLayoutGuide(headerGuide)
-        headerHeight = headerGuide.heightAnchor.constraint(equalToConstant: Metrics.plainHeader)
+        headerHeight = headerGuide.heightAnchor.constraint(equalToConstant: Metrics.miniHeader)
         NSLayoutConstraint.activate([
             headerGuide.topAnchor.constraint(equalTo: view.topAnchor),
             headerHeight,
