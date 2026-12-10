@@ -131,14 +131,19 @@ final class LiveNowContainerViewController: UIViewController {
     /// Set while the focus is being sent to the tab track from the page.
     private var pendingTabFocus = false
     private let childContainer = UIView()
-    /// Sits across the page under the tab track, so Up from a tile far to the
-    /// left still lands on the track (which sits at the right). Off while
-    /// a tab has focus (see `didUpdateFocus`).
+    /// Sits across the page under the tab track. From the page it sends Up to
+    /// the chosen tab, so a tile far to the left still reaches the track (which
+    /// sits at the right). While a tab has focus it sends Down into the page
+    /// (see `updateTabGuide`), so Down works from any segment, whatever sits
+    /// right below it.
     private let tabGuide = UIFocusGuide()
+    /// A tab segment has focus (kept by `didUpdateFocus`).
+    private var focusIsOnTab = false
 
     private lazy var nowViewController: LiveNowViewController = {
         let controller = LiveNowViewController(sourceIdFilter: sourceIdFilter)
         controller.onRequestTabs = { [weak self] in self?.focusTabs() }
+        controller.onCornerPlayerChange = { [weak self] in self?.updateTabGuide() }
         return controller
     }()
     private var guideViewController: UIViewController?
@@ -245,10 +250,13 @@ final class LiveNowContainerViewController: UIViewController {
 
     override func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {
         super.didUpdateFocus(in: context, with: coordinator)
-        // The guide only catches Up from the page. On a tab it would catch
-        // Down and hand focus straight back to the tab.
+        // On a tab the guide carries Down into the page; on the page it
+        // carries Up back to the chosen tab.
         let onTab = (context.nextFocusedView as? TabSegmentView).map { segment in tabButtons.values.contains(segment) } ?? false
-        tabGuide.isEnabled = !onTab
+        if onTab != focusIsOnTab {
+            focusIsOnTab = onTab
+            updateTabGuide()
+        }
     }
 
     // MARK: - Tabs
@@ -336,10 +344,20 @@ final class LiveNowContainerViewController: UIViewController {
         updateTabGuide()
     }
 
+    /// Where Down from a tab goes: the corner player when the Now page shows
+    /// one, otherwise the page's own preferred focus (what choosing the tab does).
+    private func pageEntryTarget() -> UIFocusEnvironment? {
+        if selectedTab == .now, let corner = nowViewController.cornerPlayerFocusTarget { return corner }
+        return activeChild
+    }
+
     private func updateTabGuide() {
-        if let button = tabButtons[selectedTab] {
+        guard let button = tabButtons[selectedTab] else { return }
+        tabTrack.preferredSegment = button
+        if focusIsOnTab, let target = pageEntryTarget() {
+            tabGuide.preferredFocusEnvironments = [target]
+        } else {
             tabGuide.preferredFocusEnvironments = [button]
-            tabTrack.preferredSegment = button
         }
     }
 

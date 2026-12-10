@@ -20,6 +20,13 @@ final class LiveNowViewController: UIViewController {
 
     /// Asks the host to put focus on its tab track.
     var onRequestTabs: (() -> Void)?
+    /// The corner player appeared or went away: the host re-aims Down from its tabs.
+    var onCornerPlayerChange: (() -> Void)?
+
+    /// The corner player as a focus target, only while it is showing and focusable.
+    var cornerPlayerFocusTarget: UIView? {
+        (!miniPlayer.isHidden && miniPlayer.isFocusable) ? miniPlayer : nil
+    }
 
     // Header strip: the category button, and the corner player when there is one.
     private let categoryButton = UIButton(type: .system)
@@ -486,6 +493,7 @@ final class LiveNowViewController: UIViewController {
         setHeaderHeight(mini: true)
         // Still watching, only smaller: no screensaver over it.
         UIApplication.shared.isIdleTimerDisabled = true
+        onCornerPlayerChange?()
     }
 
     /// Hand the corner session to someone else, leaving the corner empty.
@@ -498,6 +506,7 @@ final class LiveNowViewController: UIViewController {
         // Whoever takes the session over (player, multiview) holds the
         // screensaver off itself.
         UIApplication.shared.isIdleTimerDisabled = false
+        onCornerPlayerChange?()
         return session
     }
 
