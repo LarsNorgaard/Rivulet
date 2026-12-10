@@ -5,7 +5,7 @@
 //  LiveTVContainerView.swift
 //  Rivulet
 //
-//  Container view that switches between the Guide and What's On layouts
+//  Container view that switches between the Guide, What's On and Now layouts
 //  based on user settings
 //
 
@@ -19,16 +19,40 @@ enum LiveTVLayout: String, CaseIterable, CustomStringConvertible {
     case guide = "Guide"
     /// Shelves of live cards, after the Apple TV app (UIKit).
     case browse = "Browse"
+    /// A grid of every channel with what is on now, after the Guide and Search tabs (UIKit).
+    case now = "Now"
 
     var description: String {
         switch self {
         case .guide: return String(localized: "Guide")
         case .browse: return String(localized: "What's On")
+        case .now: return String(localized: "live.layout.now", defaultValue: "Now")
         }
     }
 
     /// With nothing saved, or a saved layout that no longer exists.
-    static let fallback: LiveTVLayout = .browse
+    static let fallback: LiveTVLayout = .now
+}
+
+// MARK: - Migration
+
+/// Moves a device that already chose a layout onto the Now grid, once. After
+/// that the choice is the user's again. The flag is device-local on purpose
+/// (not in `SyncCatalog`): every Apple TV migrates on its own first launch.
+enum LiveTVLayoutMigration {
+    static let doneKey = "liveTVLayoutNowMigrated"
+    private static let layoutKey = "liveTVLayout"
+
+    /// Sets liveTVLayout to "Now" once per device; returns whether it changed anything.
+    @discardableResult
+    static func run(defaults: UserDefaults) -> Bool {
+        guard !defaults.bool(forKey: doneKey) else { return false }
+        defaults.set(true, forKey: doneKey)
+        // Nothing saved: the default is already Now.
+        guard let saved = defaults.string(forKey: layoutKey), saved != LiveTVLayout.now.rawValue else { return false }
+        defaults.set(LiveTVLayout.now.rawValue, forKey: layoutKey)
+        return true
+    }
 }
 
 // MARK: - Live TV Container View
@@ -51,6 +75,10 @@ struct LiveTVContainerView: View {
                 GuideLayoutView(sourceIdFilter: sourceIdFilter)
             case .browse:
                 LiveBrowseBridge(sourceIdFilter: sourceIdFilter)
+                    .ignoresSafeArea()
+                    .id(sourceIdFilter ?? "all")
+            case .now:
+                LiveNowBridge(sourceIdFilter: sourceIdFilter)
                     .ignoresSafeArea()
                     .id(sourceIdFilter ?? "all")
             }
@@ -78,6 +106,21 @@ private struct LiveBrowseBridge: UIViewControllerRepresentable {
     }
 
     func updateUIViewController(_ uiViewController: LiveBrowseViewController, context: Context) {}
+}
+
+/// Hosts the UIKit Now layout. The guide tab is the SwiftUI guide, built here
+/// so the UIKit container needs no SwiftUI import.
+private struct LiveNowBridge: UIViewControllerRepresentable {
+    let sourceIdFilter: String?
+
+    func makeUIViewController(context: Context) -> LiveNowContainerViewController {
+        let filter = sourceIdFilter
+        return LiveNowContainerViewController(sourceIdFilter: filter) {
+            UIHostingController(rootView: GuideLayoutView(sourceIdFilter: filter))
+        }
+    }
+
+    func updateUIViewController(_ uiViewController: LiveNowContainerViewController, context: Context) {}
 }
 
 #Preview {

@@ -391,7 +391,7 @@ final class LiveNowViewController: UIViewController {
 
     /// Full screen on the glass rail. The corner channel comes back
     /// as it is; any other channel replaces it.
-    private func play(_ channel: UnifiedChannel) {
+    func play(_ channel: UnifiedChannel) {
         var adopting: LiveTVSessionHandoff?
         if let mini = takeMini() {
             if mini.channel.id == channel.id {

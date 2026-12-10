@@ -1301,9 +1301,15 @@ extension ShellSidebarViewController {
         }
         if SidebarArrangement.isLiveTV(key) {
             let current = LiveTVLayout(rawValue: UserDefaults.standard.string(forKey: "liveTVLayout") ?? "") ?? .fallback
-            let layouts = [LiveTVLayout.browse, .guide].map { layout -> TileMenuAction in
-                TileMenuAction(verbatim: layout.description,
-                               systemImage: layout == current ? "checkmark" : (layout == .guide ? "list.bullet.rectangle" : "square.grid.2x2")) {
+            let layouts = [LiveTVLayout.now, .browse, .guide].map { layout -> TileMenuAction in
+                let icon: String
+                switch layout {
+                case .guide: icon = "list.bullet.rectangle"
+                case .browse: icon = "square.grid.2x2"
+                case .now: icon = "square.grid.3x2"
+                }
+                return TileMenuAction(verbatim: layout.description,
+                               systemImage: layout == current ? "checkmark" : icon) {
                     UserDefaults.standard.set(layout.rawValue, forKey: "liveTVLayout")
                 }
             }
