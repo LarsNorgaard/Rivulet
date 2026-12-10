@@ -57,6 +57,42 @@
         }
       }
     },
+    "live.layout.now" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now"
+          }
+        }
+      }
+    },
+    "Now" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nu"
+          }
+        }
+      }
+    },
+    "Searching programmes through %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Søger i programmer frem til %@"
+          }
+        }
+      }
+    },
     "Smooths banding (stair steps in skies and dark gradients) in low-bitrate SDR video. Automatic only does it for files whose bitrate is low for their codec. HDR and Dolby Vision are never touched." : {
       "localizations" : {
         "da" : {
@@ -20707,6 +20743,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stockage total"
+          }
+        }
+      }
+    },
+    "TV Guide" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TV-guide"
           }
         }
       }
