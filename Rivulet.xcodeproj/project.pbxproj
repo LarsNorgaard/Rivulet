@@ -1321,7 +1321,7 @@
 			repositoryURL = "https://github.com/LarsNorgaard/AetherEngine";
 			requirement = {
 				kind = exactVersion;
-				version = "7.81.0-dv.2";
+				version = "7.81.0-dv.3";
 			};
 			traits = (
 				DolbyVisionFelCurves,
