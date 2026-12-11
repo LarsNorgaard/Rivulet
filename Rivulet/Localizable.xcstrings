@@ -36113,6 +36113,26 @@
         }
       }
     },
+    "HDR10 Scene Peak" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scenemåling af HDR10"
+          }
+        }
+      }
+    },
+    "Measures how bright each scene really is in HDR10 films mastered above your tone mapping peak, so bright scenes keep more highlight detail and punch instead of being compressed as if every scene were as bright as the brightest in the film. Needs HDR Tone Mapping to be on. Not used for Dolby Vision or HDR10+. Applies from the next title." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Måler, hvor lys hver scene faktisk er i HDR10-film, der er mastret lysere end dit tone mapping-niveau. Så beholder lyse scener flere detaljer og mere kraft i højlysene i stedet for at blive presset, som om alle scener var lige så lyse som filmens lyseste. Kræver, at HDR-tone mapping er slået til. Bruges ikke til Dolby Vision eller HDR10+. Gælder fra næste titel."
+          }
+        }
+      }
+    },
     "Live TV Picture Enhancement" : {
       "localizations" : {
         "da" : {

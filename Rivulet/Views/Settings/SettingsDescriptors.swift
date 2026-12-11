@@ -293,6 +293,10 @@ enum SettingsDescriptorStore {
             icon: "sun.horizon",
             description: "Smooths faint steps in soft gradients, such as skies, in HDR10 films. Adds a fine, almost invisible grain. Not used for Dolby Vision. Films play through Rivulet's own video pipeline instead of Apple's player. Applies from the next title."
         ),
+        "hdrScenePeak": SettingDescriptor(
+            icon: "sun.max",
+            description: "Measures how bright each scene really is in HDR10 films mastered above your tone mapping peak, so bright scenes keep more highlight detail and punch instead of being compressed as if every scene were as bright as the brightest in the film. Needs HDR Tone Mapping to be on. Not used for Dolby Vision or HDR10+. Applies from the next title."
+        ),
         "hdrToneMapping": SettingDescriptor(
             icon: "sun.max",
             description: "Maps the highlights of HDR10 films, and of Dolby Vision films on a TV without Dolby Vision, down to the peak brightness you pick, so the TV does not tone map a second time. Pick your TV's peak brightness. Applies from the next title. On a TV without Dolby Vision it also converts Dolby Vision Profile 5 titles to HDR10. Uses more processing, and turns itself off if the Apple TV can't keep up."

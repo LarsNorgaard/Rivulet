@@ -639,6 +639,7 @@ enum SettingsContent {
             toggle("livePictureEnhancement", "Live TV Picture Enhancement", key: AetherPlayer.livePictureEnhancementKey, default: true),
             toggle("deinterlaceDecomb", "Decomb Deinterlacing", key: AetherPlayer.deinterlaceDecombKey, default: true),
             toggle("debandHDR", "HDR Film Debanding", key: AetherPlayer.debandHDRKey, default: false),
+            toggle("hdrScenePeak", "HDR10 Scene Peak", key: AetherPlayer.hdrScenePeakKey, default: false),
             SettingsRowItem(id: "hdrToneMapping", title: "HDR Tone Mapping", kind: .cycle(
                 value: { HDRToneMapping.title(nits: SettingsStore.int(AetherPlayer.toneMapKey, default: 0)) },
                 next: {

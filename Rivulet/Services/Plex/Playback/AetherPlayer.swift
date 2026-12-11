@@ -1153,6 +1153,9 @@ final class AetherPlayer: PlayerProtocol {
     /// Debanding of HDR10 (PQ, non Dolby Vision) video (device-local); absent = off.
     static let debandHDRKey = "debandHDR"
 
+    /// Per-scene peak measurement for tone mapped HDR10 video (device-local); absent = off.
+    static let hdrScenePeakKey = "hdrScenePeak"
+
     /// Debanding of low-bitrate SDR video (`DebandingSetting`); absent = automatic.
     static let debandingKey = DebandingSetting.key
 
@@ -1369,6 +1372,8 @@ final class AetherPlayer: PlayerProtocol {
         if let nits = HDRToneMapping.targetNits() {
             options.videoProcessing = VideoProcessingOptions(
                 targetPeakNits: nits, convertsDolbyVisionProfile5: hv?.convertsProfile5 ?? true)
+            // Settings > Playback > HDR10 Scene Peak; read per load, defaults to off.
+            options.videoProcessing?.measuresHDR10ScenePeak = SettingsStore.bool(Self.hdrScenePeakKey, default: false)
         }
         options.audioDelaySeconds = AudioSync.seconds()
         options.audioShaping = Self.audioShaping()
