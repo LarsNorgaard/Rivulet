@@ -67,7 +67,7 @@ final class LiveNowViewController: UIViewController {
     /// The unseen player rejoining that channel for the corner, while it joins.
     private weak var restoringPlayer: LiveTVAetherPlayerViewController?
 
-    private static let columns = 4
+    private static let columns = 3
 
     private enum Metrics {
         static let side: CGFloat = MediaRowMetrics.rowLeading
