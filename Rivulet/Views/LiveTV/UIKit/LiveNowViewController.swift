@@ -352,17 +352,18 @@ final class LiveNowViewController: UIViewController {
     private func refresh() {
         guard dataSource != nil else { return }
         let store = LiveTVDataStore.shared
+        let epg = store.epg
+        let now = Date()
         let lineup = LiveChannelLineup(
             channels: store.channels, sources: store.sources, sourceIdFilter: sourceIdFilter,
-            favorites: { store.favorites(in: $0) })
+            favorites: { store.favorites(in: $0) },
+            moviesNow: LiveChannelLineup.channelsAiringMovies(epg, at: now))
         // A category that vanished on a refresh falls back to everything.
         if let group = selectedGroup, !lineup.groupTitles.contains(group) { selectedGroup = nil }
         updateMenu(groups: lineup.groupTitles)
 
         var seen = Set<String>()
         let shown = lineup.channels(in: selectedGroup).filter { seen.insert($0.id).inserted }
-        let epg = store.epg
-        let now = Date()
 
         refreshTask?.cancel()
         refreshTask = Task { [weak self] in

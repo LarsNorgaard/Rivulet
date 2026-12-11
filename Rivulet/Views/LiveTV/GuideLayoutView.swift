@@ -29,7 +29,8 @@ struct GuideLayoutView: View {
     private var lineup: LiveChannelLineup {
         LiveChannelLineup(
             channels: dataStore.channels, sources: dataStore.sources, sourceIdFilter: sourceIdFilter,
-            favorites: { dataStore.favorites(in: $0) })
+            favorites: { dataStore.favorites(in: $0) },
+            moviesNow: LiveChannelLineup.channelsAiringMovies(dataStore.epg, at: now))
     }
 
     /// Tab title for favourites; see `LiveChannelLineup.favouritesTab`.

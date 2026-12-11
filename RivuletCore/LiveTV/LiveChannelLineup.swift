@@ -18,6 +18,11 @@ struct LiveChannelLineup {
     /// rather than by channel number.
     nonisolated static let favouritesTab = String(localized: "Favorites")
 
+    /// Tab title for the channels airing a film right now. Not "Movies": a
+    /// source may already have a group by that name (Tvheadend's "Film" tag),
+    /// and this tab follows the guide, not the channel's group.
+    nonisolated static let moviesNowTab = String(localized: "Movies Now")
+
     /// Tabs that lead the bar regardless of source order, in this order. A list
     /// the user curated outranks a source's own grouping — burying "Favourites"
     /// under F is the kind of correctness that reads as a bug.
@@ -39,8 +44,11 @@ struct LiveChannelLineup {
     /// The favourites among `sourceChannels`, in the user's order.
     private let favouriteChannels: [UnifiedChannel]
 
+    /// Channels whose current programme is a film (`channelsAiringMovies`).
+    private let moviesNow: Set<String>
+
     init(channels: [UnifiedChannel], sources: [LiveTVDataStore.LiveTVSourceInfo], sourceIdFilter: String?,
-         favorites: ([UnifiedChannel]) -> [UnifiedChannel]) {
+         favorites: ([UnifiedChannel]) -> [UnifiedChannel], moviesNow: Set<String> = []) {
         let sourceChannels: [UnifiedChannel]
         if let sourceId = sourceIdFilter {
             sourceChannels = channels.filter { $0.sourceId == sourceId }
@@ -61,11 +69,33 @@ struct LiveChannelLineup {
         self.sourceChannels = sourceChannels
         self.sourceTabs = sourceTabs
         self.favouriteChannels = favouriteChannels
-        self.groupTitles = Self.tabTitles(
+        let moviesNow = moviesNow.intersection(sourceChannels.map(\.id))
+        self.moviesNow = moviesNow
+        var titles = Self.tabTitles(
             groups: LiveGroupOrder.titles(in: sourceChannels, sourceOrder: sources.map(\.id)),
             sourceNames: sources.map(\.displayName).filter { sourceTabs[$0] != nil },
             // Offered only when there are favourites, so no empty tab.
             hasFavorites: !favouriteChannels.isEmpty)
+        // Right after Favorites, and only while some channel airs a film, so no empty tab.
+        titles.removeAll { $0 == Self.moviesNowTab }
+        if !moviesNow.isEmpty {
+            titles.insert(Self.moviesNowTab, at: titles.first == Self.favouritesTab ? 1 : 0)
+        }
+        self.groupTitles = titles
+    }
+
+    /// Channels whose programme at `now` is a film. A programme ending, or a
+    /// film starting, changes the answer, so callers ask again each minute.
+    nonisolated static func channelsAiringMovies(_ epg: [String: [UnifiedProgram]], at now: Date) -> Set<String> {
+        var ids = Set<String>()
+        for (channelId, programs) in epg {
+            // Sorted by start: the first one still running is the one on now.
+            if let current = programs.first(where: { $0.endTime > now }), current.startTime <= now,
+               current.isFilm {
+                ids.insert(channelId)
+            }
+        }
+        return ids
     }
 
     nonisolated static func tabTitles(groups: [String], sourceNames: [String], hasFavorites: Bool) -> [String] {
@@ -95,6 +125,9 @@ struct LiveChannelLineup {
         if group == Self.favouritesTab {
             return favouriteChannels
         }
+        if group == Self.moviesNowTab {
+            return sourceChannels.filter { moviesNow.contains($0.id) }
+        }
         if let ids = sourceTabs[group] {
             return sourceChannels.filter { ids.contains($0.sourceId) }
         }
@@ -103,4 +136,10 @@ struct LiveChannelLineup {
             $0.groupTitle?.trimmingCharacters(in: .whitespacesAndNewlines) == group
         }
     }
+}
+
+extension UnifiedProgram {
+    /// A film: flagged by the source (Tvheadend's genre 0x10, Jellyfin and
+    /// Emby's IsMovie) or so named by the guide's category.
+    nonisolated var isFilm: Bool { isMovie || LiveGenre.from(category) == .movies }
 }

@@ -176,6 +176,15 @@ final class TvheadendServiceTests: XCTestCase {
         XCTAssertNil(TvheadendService.events(from: grid).first?.imageURL)
     }
 
+    func test_events_genre0x10_isMovie() {
+        let grid: [String: Any] = ["entries": [
+            ["eventId": 1, "channelUuid": "c", "start": 100, "stop": 200, "title": "Film", "genre": [16]],
+            ["eventId": 2, "channelUuid": "c", "start": 200, "stop": 300, "title": "Krimi", "genre": [17, 160]],
+            ["eventId": 3, "channelUuid": "c", "start": 300, "stop": 400, "title": "Nyheder"],
+        ]]
+        XCTAssertEqual(TvheadendService.events(from: grid).map(\.isMovie), [true, false, false])
+    }
+
     func test_eventsURL_asksOnlyTheWindow() throws {
         let url = service().eventsURL(from: window.from, to: window.to)
         let items = try XCTUnwrap(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)

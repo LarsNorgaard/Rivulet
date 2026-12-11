@@ -75,6 +75,8 @@ struct TvheadendEvent: Sendable, Equatable {
     let imageURL: URL?
     /// Tvheadend's `copyright_year`; read only when there is no episode text.
     var year: Int? = nil
+    /// The guide's content genre includes ETSI 0x10, "movie/drama (general)".
+    var isMovie: Bool = false
 }
 
 actor TvheadendService {
@@ -266,9 +268,13 @@ actor TvheadendService {
                                   imageURL: string(entry["image"]).flatMap {
                                       URL(string: $0.replacingOccurrences(of: "&amp;", with: "&"))
                                   }.flatMap { $0.scheme?.lowercased().hasPrefix("http") == true ? $0 : nil },
-                                  year: year)
+                                  year: year,
+                                  isMovie: (entry["genre"] as? [NSNumber])?.contains { $0.intValue == movieGenre } ?? false)
         }
     }
+
+    /// ETSI EN 300 468 content nibble 0x1, level 2 0x0: movie/drama (general).
+    nonisolated static let movieGenre = 0x10
 
     /// The first stream line of a ticket playlist, resolved against the server.
     nonisolated static func ticketURL(fromPlaylist data: Data, server: URL) -> URL? {
