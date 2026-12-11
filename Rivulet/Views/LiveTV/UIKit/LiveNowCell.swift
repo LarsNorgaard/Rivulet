@@ -31,6 +31,7 @@ final class LiveNowCell: UICollectionViewCell {
     private let topShadeLayer = CAGradientLayer()
     private let logoView = UIImageView()
     private let nameInTile = UILabel()
+    private let focusRing = UIView()
 
     private let timeLabel = UILabel()
     private let titleLabel = UILabel()
@@ -98,6 +99,18 @@ final class LiveNowCell: UICollectionViewCell {
             tile.addSubview($0)
         }
 
+        // Last subview of the tile, so it draws over art, shade, logo and text; the
+        // ring makes the focused channel obvious from the sofa.
+        focusRing.isUserInteractionEnabled = false
+        focusRing.backgroundColor = .clear
+        focusRing.layer.borderWidth = 5
+        focusRing.layer.borderColor = UIColor.white.cgColor
+        focusRing.layer.cornerRadius = 16
+        focusRing.layer.cornerCurve = .continuous
+        focusRing.alpha = 0
+        focusRing.translatesAutoresizingMaskIntoConstraints = false
+        tile.addSubview(focusRing)
+
         timeLabel.font = .monospacedDigitSystemFont(ofSize: 22, weight: .medium)
         timeLabel.textColor = UIColor.white.withAlphaComponent(0.72)
         titleLabel.font = .systemFont(ofSize: 28, weight: .semibold)
@@ -140,6 +153,11 @@ final class LiveNowCell: UICollectionViewCell {
             topShade.leadingAnchor.constraint(equalTo: tile.leadingAnchor),
             topShade.trailingAnchor.constraint(equalTo: tile.trailingAnchor),
             topShade.heightAnchor.constraint(equalTo: tile.heightAnchor, multiplier: 0.4),
+
+            focusRing.topAnchor.constraint(equalTo: tile.topAnchor),
+            focusRing.bottomAnchor.constraint(equalTo: tile.bottomAnchor),
+            focusRing.leadingAnchor.constraint(equalTo: tile.leadingAnchor),
+            focusRing.trailingAnchor.constraint(equalTo: tile.trailingAnchor),
 
             textStack.topAnchor.constraint(equalTo: tile.bottomAnchor, constant: 16),
             textStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 4),
@@ -204,6 +222,7 @@ final class LiveNowCell: UICollectionViewCell {
         topShade.alpha = 0
         setArtLayout(false)
         tile.transform = .identity
+        focusRing.alpha = 0
         layer.zPosition = 0
         contentView.layer.shadowOpacity = 0
     }
@@ -346,6 +365,7 @@ final class LiveNowCell: UICollectionViewCell {
         coordinator.addCoordinatedAnimations {
             self.tile.transform = focused ? CGAffineTransform(scaleX: 1.08, y: 1.08) : .identity
             self.contentView.layer.shadowOpacity = focused ? 0.55 : 0
+            self.focusRing.alpha = focused ? 1 : 0
         }
     }
 }
