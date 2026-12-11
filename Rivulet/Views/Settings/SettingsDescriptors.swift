@@ -289,6 +289,10 @@ enum SettingsDescriptorStore {
             icon: "rectangle.split.1x2",
             description: "Rebuilds whole pictures in interlaced broadcasts that were filmed progressively, such as news and studio shows, so moving scenes keep their full detail. Takes effect from the next channel or title."
         ),
+        "debandHDR": SettingDescriptor(
+            icon: "sun.horizon",
+            description: "Smooths faint steps in soft gradients, such as skies, in HDR10 films. Adds a fine, almost invisible grain. Not used for Dolby Vision. Films play through Rivulet's own video pipeline instead of Apple's player. Applies from the next title."
+        ),
         "hdrToneMapping": SettingDescriptor(
             icon: "sun.max",
             description: "Maps the highlights of HDR10 films, and of Dolby Vision films on a TV without Dolby Vision, down to the peak brightness you pick, so the TV does not tone map a second time. Pick your TV's peak brightness. Applies from the next title. On a TV without Dolby Vision it also converts Dolby Vision Profile 5 titles to HDR10. Uses more processing, and turns itself off if the Apple TV can't keep up."

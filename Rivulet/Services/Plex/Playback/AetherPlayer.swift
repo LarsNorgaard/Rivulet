@@ -981,6 +981,8 @@ final class AetherPlayer: PlayerProtocol {
             options.audioShaping = Self.audioShaping()
             // Settings > Playback > Decomb Deinterlacing, read per load, defaults to on when never set; a `-deinterlaceDecomb NO` launch argument turns it off.
             options.deinterlaceDecomb = SettingsStore.bool(Self.deinterlaceDecombKey, default: true)
+            // Settings > Playback > HDR Film Debanding, read per load, defaults to off.
+            options.debandsHDR = SettingsStore.bool(Self.debandHDRKey, default: false)
             // Settings > Playback > Live TV Picture Enhancement. Fullscreen only (see `liveRoute`);
             // the engine measures a live stream's bitrate itself for the Automatic debanding rule.
             if role == .fullscreen && Self.livePictureEnhancementIsOn() {
@@ -1147,6 +1149,9 @@ final class AetherPlayer: PlayerProtocol {
 
     /// Decomb deinterlacing of interlaced sources (device-local); absent = off.
     static let deinterlaceDecombKey = "deinterlaceDecomb"
+
+    /// Debanding of HDR10 (PQ, non Dolby Vision) video (device-local); absent = off.
+    static let debandHDRKey = "debandHDR"
 
     /// Debanding of low-bitrate SDR video (`DebandingSetting`); absent = automatic.
     static let debandingKey = DebandingSetting.key
@@ -1351,6 +1356,8 @@ final class AetherPlayer: PlayerProtocol {
         options.sourceVideoBitrateKbps = sourceVideoBitrateKbps
         // Settings > Playback > Decomb Deinterlacing; read per load, defaults to on when never set; a `-deinterlaceDecomb NO` launch argument turns it off.
         options.deinterlaceDecomb = SettingsStore.bool(Self.deinterlaceDecombKey, default: true)
+        // Settings > Playback > HDR Film Debanding; read per load, defaults to off.
+        options.debandsHDR = SettingsStore.bool(Self.debandHDRKey, default: false)
         // Settings > Playback > Dolby Vision on HDR10 TV: who converts Dolby Vision for a TV without it
         // (this app, or Apple's composer). On a Dolby Vision TV all three stay at the engine defaults.
         let hv = Self.displaySupportsDolbyVision ? nil : DolbyVisionHDR10TVMode.current().hostValues

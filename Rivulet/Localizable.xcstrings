@@ -36093,6 +36093,26 @@
         }
       }
     },
+    "HDR Film Debanding" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debanding af HDR-film"
+          }
+        }
+      }
+    },
+    "Smooths faint steps in soft gradients, such as skies, in HDR10 films. Adds a fine, almost invisible grain. Not used for Dolby Vision. Films play through Rivulet's own video pipeline instead of Apple's player. Applies from the next title." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glatter svage trin ud i bløde overgange, fx himmel, i HDR10-film. Tilføjer en fin, næsten usynlig kornstruktur. Bruges ikke til Dolby Vision. Filmen afspilles gennem Rivulets egen videobehandling i stedet for Apples afspiller. Gælder fra næste titel."
+          }
+        }
+      }
+    },
     "Live TV Picture Enhancement" : {
       "localizations" : {
         "da" : {
