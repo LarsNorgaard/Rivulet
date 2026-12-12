@@ -625,11 +625,11 @@ enum SettingsContent {
         ] + dolbyVisionRows + dolbyVisionHDR10TVRows + [
             toggle("upscaleLowResolution", "Upscale SD and 720p", key: AetherPlayer.upscaleKey, default: false),
             toggle("upscaleFullHD", "Upscale 1080p", key: AetherPlayer.upscaleFullHDKey, default: false),
-            toggle("ewaLanczos", "EWA Lanczos Upscaling", key: AetherPlayer.ewaLanczosKey, default: false),
+            toggle("ewaLanczos", "EWA Lanczos Upscaling", key: AetherPlayer.ewaLanczosKey, default: true),
             toggle("debanding", "Debanding", key: DebandingPreference.key, default: true),
             toggle("livePictureEnhancement", "Live TV Picture Enhancement", key: AetherPlayer.livePictureEnhancementKey, default: true),
             toggle("deinterlaceDecomb", "Decomb Deinterlacing", key: AetherPlayer.deinterlaceDecombKey, default: true),
-            toggle("hdrScenePeak", "HDR10 Scene Peak", key: AetherPlayer.hdrScenePeakKey, default: false),
+            toggle("hdrScenePeak", "HDR10 Scene Peak", key: AetherPlayer.hdrScenePeakKey, default: true),
             SettingsRowItem(id: "hdrToneMapping", title: "HDR Tone Mapping", kind: .cycle(
                 value: { HDRToneMapping.title(nits: SettingsStore.int(AetherPlayer.toneMapKey, default: 0)) },
                 next: {

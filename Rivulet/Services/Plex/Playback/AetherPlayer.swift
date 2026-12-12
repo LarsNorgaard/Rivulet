@@ -1002,7 +1002,7 @@ final class AetherPlayer: PlayerProtocol {
                 options.upscalesLowResolutionVideo = true
                 options.upscalesFullHDVideo = true
                 // Settings > Playback > EWA Lanczos Upscaling; the engine ignores it when no Lanczos plan runs.
-                options.ewaLanczos = SettingsStore.bool(Self.ewaLanczosKey, default: false) ? EWALanczosSettings() : nil
+                options.ewaLanczos = SettingsStore.bool(Self.ewaLanczosKey, default: true) ? EWALanczosSettings() : nil
                 options.upscalesFullHDWithSuperResolution = true
                 options.debanding = deband.sdrLowBitrate ? .lowBitrate : .off
             }
@@ -1358,7 +1358,7 @@ final class AetherPlayer: PlayerProtocol {
         // Settings > Playback > Upscale 1080p: Lanczos for 1080p SDR, which moves it to the engine's own player.
         if !isLive { options.upscalesFullHDVideo = UserDefaults.standard.bool(forKey: Self.upscaleFullHDKey) }
         // Settings > Playback > EWA Lanczos Upscaling; the engine ignores it when no Lanczos plan runs.
-        options.ewaLanczos = SettingsStore.bool(Self.ewaLanczosKey, default: false) ? EWALanczosSettings() : nil
+        options.ewaLanczos = SettingsStore.bool(Self.ewaLanczosKey, default: true) ? EWALanczosSettings() : nil
         // Settings > Playback > Debanding; read per load, defaults to on. The engine takes only 8-bit SDR and only a
         // file whose bitrate is low for its codec; the server's video bitrate is a hint for containers that declare none.
         let deband = DebandingPreference.hostValues()
@@ -1379,8 +1379,8 @@ final class AetherPlayer: PlayerProtocol {
         if let nits = HDRToneMapping.targetNits() {
             options.videoProcessing = VideoProcessingOptions(
                 targetPeakNits: nits, convertsDolbyVisionProfile5: hv?.convertsProfile5 ?? true)
-            // Settings > Playback > HDR10 Scene Peak; read per load, defaults to off.
-            options.videoProcessing?.measuresHDR10ScenePeak = SettingsStore.bool(Self.hdrScenePeakKey, default: false)
+            // Settings > Playback > HDR10 Scene Peak; read per load, defaults to on.
+            options.videoProcessing?.measuresHDR10ScenePeak = SettingsStore.bool(Self.hdrScenePeakKey, default: true)
         }
         options.audioDelaySeconds = AudioSync.seconds()
         options.audioShaping = Self.audioShaping()

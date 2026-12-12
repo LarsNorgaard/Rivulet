@@ -156,11 +156,12 @@ struct WhatsNewView: View {
 
     static let changelogs: [(version: String, features: [String])] = [
         ("1.4.1 (124)", [
-            "Debanding af HDR-film (kan slås til under Indstillinger)",
-            "Scenemåling af HDR10: lyse scener tonemappes efter scenens egen lysstyrke, uden at blink og eksplosioner får billedet til at pumpe",
-            "EWA Lanczos-opskalering af 720p og 1080p (kan slås til under Indstillinger)",
+            "Debanding: én indstilling til SDR og HDR, slået til som standard",
+            "Scenemåling af HDR10 (slået til som standard): lyse scener tonemappes efter scenens egen lysstyrke, uden at blink og eksplosioner får billedet til at pumpe",
+            "EWA Lanczos-opskalering af 720p og 1080p, slået til som standard",
             "To knapper i afspilleren: Debanding og Opskalering kan slås til og fra hver for sig",
             "Fanen \"Film nu\" i Live-tv",
+            "Kanallogoer i Live-tv hopper ikke længere rundt, når man scroller hurtigt",
             "Motor opdateret til AetherEngine 7.82.0",
         ]),
         ("1.4.1 (139)", [
