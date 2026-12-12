@@ -297,6 +297,10 @@ enum SettingsDescriptorStore {
             icon: "sun.max",
             description: "Measures how bright each scene really is in HDR10 films mastered above your tone mapping peak, so bright scenes keep more highlight detail and punch instead of being compressed as if every scene were as bright as the brightest in the film. Needs HDR Tone Mapping to be on. Not used for Dolby Vision or HDR10+. Applies from the next title."
         ),
+        "ewaLanczos": SettingDescriptor(
+            icon: "circle.dotted",
+            description: "Upscales 720p and 1080p video to 4K with a round EWA Lanczos filter instead of the standard one, for smoother diagonal lines and fewer halos along sharp edges. Uses more of the graphics chip and falls back to the standard filter by itself if it cannot keep up. Only has an effect when upscaling runs (Live TV, or 1080p upscaling). Applies from the next title."
+        ),
         "hdrToneMapping": SettingDescriptor(
             icon: "sun.max",
             description: "Maps the highlights of HDR10 films, and of Dolby Vision films on a TV without Dolby Vision, down to the peak brightness you pick, so the TV does not tone map a second time. Pick your TV's peak brightness. Applies from the next title. On a TV without Dolby Vision it also converts Dolby Vision Profile 5 titles to HDR10. Uses more processing, and turns itself off if the Apple TV can't keep up."

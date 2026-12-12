@@ -988,6 +988,8 @@ final class AetherPlayer: PlayerProtocol {
             if role == .fullscreen && Self.livePictureEnhancementIsOn() {
                 options.upscalesLowResolutionVideo = true
                 options.upscalesFullHDVideo = true
+                // Settings > Playback > EWA Lanczos Upscaling; the engine ignores it when no Lanczos plan runs.
+                options.ewaLanczos = SettingsStore.bool(Self.ewaLanczosKey, default: false) ? EWALanczosSettings() : nil
                 options.upscalesFullHDWithSuperResolution = true
                 switch DebandingSetting.current() {
                 case .off: options.debanding = .off
@@ -1155,6 +1157,9 @@ final class AetherPlayer: PlayerProtocol {
 
     /// Per-scene peak measurement for tone mapped HDR10 video (device-local); absent = off.
     static let hdrScenePeakKey = "hdrScenePeak"
+
+    /// EWA (polar) Lanczos instead of separable Lanczos-3 in the upscale plans (device-local); absent = off.
+    static let ewaLanczosKey = "ewaLanczos"
 
     /// Debanding of low-bitrate SDR video (`DebandingSetting`); absent = automatic.
     static let debandingKey = DebandingSetting.key
@@ -1349,6 +1354,8 @@ final class AetherPlayer: PlayerProtocol {
         options.upscalesLowResolutionVideo = UserDefaults.standard.bool(forKey: Self.upscaleKey)
         // Settings > Playback > Upscale 1080p: Lanczos for 1080p SDR, which moves it to the engine's own player.
         if !isLive { options.upscalesFullHDVideo = UserDefaults.standard.bool(forKey: Self.upscaleFullHDKey) }
+        // Settings > Playback > EWA Lanczos Upscaling; the engine ignores it when no Lanczos plan runs.
+        options.ewaLanczos = SettingsStore.bool(Self.ewaLanczosKey, default: false) ? EWALanczosSettings() : nil
         // Settings > Playback > Debanding. The engine takes only 8-bit SDR and, for Automatic, only a file whose
         // bitrate is low for its codec; the server's video bitrate is a hint for containers that declare none.
         switch DebandingSetting.current() {
