@@ -1038,6 +1038,10 @@ private final class LiveChannelSidebarCell: UICollectionViewCell {
         logoURL = url
         logo.image = nil
         guard let url else { return }
+        if let cached = ImageCacheManager.shared.cachedImage(for: url) {
+            logo.image = cached.legibleChannelLogo
+            return
+        }
         imageTask = Task { [weak self] in
             let image = await ImageCacheManager.shared.image(for: url)
             guard let self, !Task.isCancelled, self.logoURL == url else { return }

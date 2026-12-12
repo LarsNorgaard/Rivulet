@@ -44,7 +44,7 @@ final class LiveNowCell: UICollectionViewCell {
     private var logoURL: URL?
     private var artTask: Task<Void, Never>?
     private var artURL: URL?
-    /// True once the art is on screen and the logo sits in the corner.
+    /// True while the logo sits in the corner (the entry has a still URL).
     private var showsArt = false
     private var centeredConstraints: [NSLayoutConstraint] = []
     private var cornerConstraints: [NSLayoutConstraint] = []
@@ -270,15 +270,23 @@ final class LiveNowCell: UICollectionViewCell {
     }
 
     /// The logo when there is one; the channel's name in the tile until it
-    /// loads, and for good if it never does.
+    /// loads, and for good if it never does. A logo already in memory is set
+    /// on the spot, so a scrolled-in tile never shows it a runloop late.
     private func loadLogo(_ url: URL?) {
-        guard url != logoURL else { return }
+        guard url == nil || url != logoURL else { return }
         logoTask?.cancel()
         logoTask = nil
         logoURL = url
         logoView.image = nil
         guard let url else {
             nameInTile.isHidden = false
+            updateCornerLogoWidth()
+            return
+        }
+        if let cached = ImageCacheManager.shared.cachedImage(for: url, quality: .thumb) {
+            logoView.image = cached.legibleChannelLogo
+            nameInTile.isHidden = true
+            updateCornerLogoWidth()
             return
         }
         // Hidden while it loads, shown if the load comes back empty.
@@ -293,37 +301,54 @@ final class LiveNowCell: UICollectionViewCell {
         }
     }
 
-    /// The programme's still, when it has one. Same URL again does nothing; a
-    /// different or missing one switches (or falls back to the centred logo).
+    /// The programme's still, when it has one. The layout follows whether
+    /// there IS a still URL, decided here and now, never by when the image
+    /// arrives: the logo sits in its final place from the first frame and only
+    /// the still fades in. Same URL again does nothing.
     private func loadArt(_ url: URL?) {
         guard url != artURL else { return }
         artTask?.cancel()
         artTask = nil
         artURL = url
         guard let url else {
-            guard showsArt else { return }
             setArtLayout(false)
+            guard artView.image != nil else {
+                artView.alpha = 0
+                topShade.alpha = 0
+                return
+            }
             UIView.animate(withDuration: 0.2) {
                 self.artView.alpha = 0
                 self.topShade.alpha = 0
-                self.tile.layoutIfNeeded()
             } completion: { _ in
                 // A new still may have arrived meanwhile; only clear when still none.
                 if self.artURL == nil { self.artView.image = nil }
             }
             return
         }
+        setArtLayout(true)
+        if let cached = ImageCacheManager.shared.cachedImage(for: url, quality: .thumb) {
+            artView.image = cached
+            artView.alpha = 1
+            topShade.alpha = 1
+            return
+        }
+        artView.image = nil
+        artView.alpha = 0
+        topShade.alpha = 0
         artTask = Task { [weak self] in
             let image = await ImageCacheManager.shared.image(for: url, quality: .thumb)
             guard let self, !Task.isCancelled, self.artURL == url else { return }
             self.artTask = nil
-            guard let image else { return }
+            guard let image else {
+                // The still never came: the logo goes back to the middle (rare).
+                self.setArtLayout(false)
+                return
+            }
             self.artView.image = image
-            self.setArtLayout(true)
             UIView.animate(withDuration: 0.2) {
                 self.artView.alpha = 1
                 self.topShade.alpha = 1
-                self.tile.layoutIfNeeded()
             }
         }
     }

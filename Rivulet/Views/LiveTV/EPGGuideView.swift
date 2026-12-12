@@ -1893,6 +1893,12 @@ final class ChannelColumnView: UICollectionReusableView {
         currentLogoURL = nextLogoURL
         guard let url = currentLogoURL else { return }
 
+        if let cached = ImageCacheManager.shared.cachedImage(for: url, quality: .logo) {
+            logo.image = cached.legibleChannelLogo
+            nameLabel.isHidden = true
+            return
+        }
+
         logoLoadTask = Task { [weak self] in
             let image = await ImageCacheManager.shared.image(for: url, quality: .logo)?.legibleChannelLogo
             guard let self,
