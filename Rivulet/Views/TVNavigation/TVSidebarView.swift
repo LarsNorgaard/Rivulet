@@ -954,8 +954,10 @@ struct TVSidebarView: View {
 
         if current != lastSeenBuild {
             // A new install sets up instead; What's New is for updates.
-            let versions = WhatsNewRange.versions(WhatsNewView.changelogs.map(\.version),
-                                                  current: current, lastSeen: lastSeenBuild)
+            // This fork's build numbers collide with upstream's entry keys, and the range
+            // compares build numbers only, so a range would pull in another version's notes
+            // ("1.2.0 (122)" for 1.4.1 (122)). Only the exact running key may show.
+            let versions = WhatsNewView.changelogs.map(\.version).filter { $0 == current }
             if setupComplete, !versions.isEmpty {
                 whatsNewVersions = versions
                 showWhatsNew = true

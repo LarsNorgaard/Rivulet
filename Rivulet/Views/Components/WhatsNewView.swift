@@ -155,6 +155,14 @@ struct WhatsNewView: View {
     // MARK: - Changelog Data
 
     static let changelogs: [(version: String, features: [String])] = [
+        ("1.4.1 (124)", [
+            "Debanding af HDR-film (kan slås til under Indstillinger)",
+            "Scenemåling af HDR10: lyse scener tonemappes efter scenens egen lysstyrke",
+            "EWA Lanczos-opskalering af 720p og 1080p (kan slås til under Indstillinger)",
+            "To knapper i afspilleren: Debanding og Opskalering kan slås til og fra hver for sig",
+            "Fanen \"Film nu\" i Live-tv",
+            "Motor opdateret til AetherEngine 7.82.0",
+        ]),
         ("1.4.1 (139)", [
             "## Fixes",
             "Plex Live TV and HDHomeRun channels no longer hang when subtitles are on",
