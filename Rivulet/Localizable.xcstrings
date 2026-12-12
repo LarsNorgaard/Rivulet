@@ -57,6 +57,16 @@
         }
       }
     },
+    "Smooths banding in skies and dark areas. SDR only when the bitrate is low; HDR and Dolby Vision always." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glatter trappetrin i himmel og mørke flader. SDR kun ved lav bitrate, HDR og Dolby Vision altid."
+          }
+        }
+      }
+    },
     "Automatic (Low Bitrate)" : {
       "localizations" : {
         "da" : {

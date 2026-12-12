@@ -44,7 +44,6 @@ enum SettingsDescriptorStore {
         if id.hasPrefix("al_") { return descriptors["audioLanguage"] }
         if id.hasPrefix("sl_") { return descriptors["subtitleLanguage"] }
         if id.hasPrefix("hs_") { return descriptors["heightSpeakers"] }
-        if id.hasPrefix("db_") { return descriptors["debanding"] }
         if id == "dv7_dualLayer" { return descriptors["dolbyVisionDualLayer"] }
         if id.hasPrefix("dv7_") { return descriptors["dolbyVision"] }
         if id.hasPrefix("sm_") { return descriptors["subtitleMode"] }
@@ -279,7 +278,7 @@ enum SettingsDescriptorStore {
         ),
         "debanding": SettingDescriptor(
             icon: "circle.lefthalf.filled.righthalf.striped.horizontal",
-            description: "Smooths banding (stair steps in skies and dark gradients) in low-bitrate SDR video. Automatic only does it for files whose bitrate is low for their codec. HDR and Dolby Vision are never touched."
+            description: "Smooths banding in skies and dark areas. SDR only when the bitrate is low; HDR and Dolby Vision always."
         ),
         "livePictureEnhancement": SettingDescriptor(
             icon: "wand.and.stars",
@@ -288,10 +287,6 @@ enum SettingsDescriptorStore {
         "deinterlaceDecomb": SettingDescriptor(
             icon: "rectangle.split.1x2",
             description: "Rebuilds whole pictures in interlaced broadcasts that were filmed progressively, such as news and studio shows, so moving scenes keep their full detail. Takes effect from the next channel or title."
-        ),
-        "debandHDR": SettingDescriptor(
-            icon: "sun.horizon",
-            description: "Smooths faint steps in soft gradients, such as skies, in HDR10 films. Adds a fine, almost invisible grain. Not used for Dolby Vision. Films play through Rivulet's own video pipeline instead of Apple's player. Applies from the next title."
         ),
         "hdrScenePeak": SettingDescriptor(
             icon: "sun.max",
@@ -789,7 +784,6 @@ enum SettingsDescriptorStore {
         case .skipIntervalPicker: return ("forward.fill", .systemBlue)
         case .skipBackIntervalPicker: return ("backward.fill", .systemBlue)
         case .heightSpeakersPicker: return ("hifispeaker.2", .systemCyan)
-        case .debandingPicker: return ("circle.lefthalf.filled.righthalf.striped.horizontal", .systemTeal)
         case .dolbyVisionPicker: return ("4k.tv", .systemIndigo)
         case .subtitleModePicker: return ("captions.bubble", .systemYellow)
         case .autoplayLimitPicker: return ("moon.zzz", .systemPurple)

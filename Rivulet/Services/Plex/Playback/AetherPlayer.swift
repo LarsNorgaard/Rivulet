@@ -993,21 +993,18 @@ final class AetherPlayer: PlayerProtocol {
             options.audioShaping = Self.audioShaping()
             // Settings > Playback > Decomb Deinterlacing, read per load, defaults to on when never set; a `-deinterlaceDecomb NO` launch argument turns it off.
             options.deinterlaceDecomb = SettingsStore.bool(Self.deinterlaceDecombKey, default: true)
-            // Settings > Playback > HDR Film Debanding, read per load, defaults to off.
-            options.debandsHDR = SettingsStore.bool(Self.debandHDRKey, default: false)
+            // Settings > Playback > Debanding; read per load, defaults to on.
+            let deband = DebandingPreference.hostValues()
+            options.debandsHDR = deband.hdr
             // Settings > Playback > Live TV Picture Enhancement. Fullscreen only (see `liveRoute`);
-            // the engine measures a live stream's bitrate itself for the Automatic debanding rule.
+            // the engine measures a live stream's bitrate itself for the low-bitrate debanding rule.
             if role == .fullscreen && Self.livePictureEnhancementIsOn() {
                 options.upscalesLowResolutionVideo = true
                 options.upscalesFullHDVideo = true
                 // Settings > Playback > EWA Lanczos Upscaling; the engine ignores it when no Lanczos plan runs.
                 options.ewaLanczos = SettingsStore.bool(Self.ewaLanczosKey, default: false) ? EWALanczosSettings() : nil
                 options.upscalesFullHDWithSuperResolution = true
-                switch DebandingSetting.current() {
-                case .off: options.debanding = .off
-                case .lowBitrate: options.debanding = .lowBitrate
-                case .always: options.debanding = .always
-                }
+                options.debanding = deband.sdrLowBitrate ? .lowBitrate : .off
             }
             if role == .multiviewSlot {
                 // Field-rate deinterlacing on a quarter-screen tile only
@@ -1164,17 +1161,11 @@ final class AetherPlayer: PlayerProtocol {
     /// Decomb deinterlacing of interlaced sources (device-local); absent = off.
     static let deinterlaceDecombKey = "deinterlaceDecomb"
 
-    /// Debanding of HDR10 (PQ, non Dolby Vision) video (device-local); absent = off.
-    static let debandHDRKey = "debandHDR"
-
     /// Per-scene peak measurement for tone mapped HDR10 video (device-local); absent = off.
     static let hdrScenePeakKey = "hdrScenePeak"
 
     /// EWA (polar) Lanczos instead of separable Lanczos-3 in the upscale plans (device-local); absent = off.
     static let ewaLanczosKey = "ewaLanczos"
-
-    /// Debanding of low-bitrate SDR video (`DebandingSetting`); absent = automatic.
-    static let debandingKey = DebandingSetting.key
 
     /// HDR tone mapping target in nits (see `HDRToneMapping`); absent = off.
     static let toneMapKey = HDRToneMapping.key
@@ -1368,18 +1359,15 @@ final class AetherPlayer: PlayerProtocol {
         if !isLive { options.upscalesFullHDVideo = UserDefaults.standard.bool(forKey: Self.upscaleFullHDKey) }
         // Settings > Playback > EWA Lanczos Upscaling; the engine ignores it when no Lanczos plan runs.
         options.ewaLanczos = SettingsStore.bool(Self.ewaLanczosKey, default: false) ? EWALanczosSettings() : nil
-        // Settings > Playback > Debanding. The engine takes only 8-bit SDR and, for Automatic, only a file whose
-        // bitrate is low for its codec; the server's video bitrate is a hint for containers that declare none.
-        switch DebandingSetting.current() {
-        case .off: options.debanding = .off
-        case .lowBitrate: options.debanding = .lowBitrate
-        case .always: options.debanding = .always
-        }
+        // Settings > Playback > Debanding; read per load, defaults to on. The engine takes only 8-bit SDR and only a
+        // file whose bitrate is low for its codec; the server's video bitrate is a hint for containers that declare none.
+        let deband = DebandingPreference.hostValues()
+        options.debanding = deband.sdrLowBitrate ? .lowBitrate : .off
         options.sourceVideoBitrateKbps = sourceVideoBitrateKbps
         // Settings > Playback > Decomb Deinterlacing; read per load, defaults to on when never set; a `-deinterlaceDecomb NO` launch argument turns it off.
         options.deinterlaceDecomb = SettingsStore.bool(Self.deinterlaceDecombKey, default: true)
-        // Settings > Playback > HDR Film Debanding; read per load, defaults to off.
-        options.debandsHDR = SettingsStore.bool(Self.debandHDRKey, default: false)
+        // Settings > Playback > Debanding; read per load, defaults to on.
+        options.debandsHDR = deband.hdr
         // Settings > Playback > Dolby Vision on HDR10 TV: who converts Dolby Vision for a TV without it
         // (this app, or Apple's composer). On a Dolby Vision TV all three stay at the engine defaults.
         let hv = Self.displaySupportsDolbyVision ? nil : DolbyVisionHDR10TVMode.current().hostValues
