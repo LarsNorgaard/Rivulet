@@ -1014,8 +1014,8 @@ class PlayerContainerViewController: UIViewController {
         // Upscale SD and 720p / Upscale 1080p on); follows the player across item swaps.
         rail.onEnhance = { [weak self] in
             guard let player = self?.viewModel?.aetherPlayer else { return }
-            player.toggleUpscale()
-            self?.rail?.showNote(player.upscaleEnabled
+            let enabled = player.toggleUpscale()
+            self?.rail?.showNote(enabled
                 ? String(localized: "Upscaling: On")
                 : String(localized: "Upscaling: Off"))
         }
@@ -1036,8 +1036,8 @@ class PlayerContainerViewController: UIViewController {
         // Debanding: on the rail only while a deband stage runs for the session.
         rail.onDeband = { [weak self] in
             guard let player = self?.viewModel?.aetherPlayer else { return }
-            player.toggleDeband()
-            self?.rail?.showNote(player.debandEnabled
+            let enabled = player.toggleDeband()
+            self?.rail?.showNote(enabled
                 ? String(localized: "Debanding: On")
                 : String(localized: "Debanding: Off"))
         }

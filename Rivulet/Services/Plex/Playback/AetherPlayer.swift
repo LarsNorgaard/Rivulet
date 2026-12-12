@@ -1837,14 +1837,21 @@ final class AetherPlayer: PlayerProtocol {
     /// route's start-up latency (see `loadLive`).
     var isOnSoftwareRoute: Bool { engine.videoRoute == .software }
 
-    /// Flips upscaling in place, with no reload.
-    func toggleUpscale() {
-        engine.setUpscaleEnabled(!engine.upscaleEnabled)
+    /// Flips upscaling in place, with no reload. Returns the new state (the published mirror
+    /// catches up on the next main-queue turn).
+    @discardableResult
+    func toggleUpscale() -> Bool {
+        let enabled = !engine.upscaleEnabled
+        engine.setUpscaleEnabled(enabled)
+        return enabled
     }
 
-    /// Flips debanding in place, with no reload.
-    func toggleDeband() {
-        engine.setDebandEnabled(!engine.debandEnabled)
+    /// Flips debanding in place, with no reload. Returns the new state.
+    @discardableResult
+    func toggleDeband() -> Bool {
+        let enabled = !engine.debandEnabled
+        engine.setDebandEnabled(enabled)
+        return enabled
     }
 
     // MARK: - Tracks

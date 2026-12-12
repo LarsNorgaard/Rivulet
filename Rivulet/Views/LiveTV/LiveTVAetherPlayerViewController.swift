@@ -1398,8 +1398,8 @@ final class LiveTVAetherPlayerViewController: UIViewController {
     /// The rail's Upscaling button: upscaling on or off in place, no reload.
     private func toggleUpscaling() {
         guard let aether = aetherPlayer else { return }
-        aether.toggleUpscale()
-        railView.showNote(aether.upscaleEnabled
+        let enabled = aether.toggleUpscale()
+        railView.showNote(enabled
             ? String(localized: "Upscaling: On")
             : String(localized: "Upscaling: Off"))
         restartAutoHide()
@@ -1408,8 +1408,8 @@ final class LiveTVAetherPlayerViewController: UIViewController {
     /// The rail's Debanding button: debanding on or off in place, no reload.
     private func toggleDebanding() {
         guard let aether = aetherPlayer else { return }
-        aether.toggleDeband()
-        railView.showNote(aether.debandEnabled
+        let enabled = aether.toggleDeband()
+        railView.showNote(enabled
             ? String(localized: "Debanding: On")
             : String(localized: "Debanding: Off"))
         restartAutoHide()
