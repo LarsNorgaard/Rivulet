@@ -36209,6 +36209,46 @@
         }
       }
     },
+    "Upscaling: On" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opskalering: Til"
+          }
+        }
+      }
+    },
+    "Upscaling: Off" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opskalering: Fra"
+          }
+        }
+      }
+    },
+    "Debanding: On" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debanding: Til"
+          }
+        }
+      }
+    },
+    "Debanding: Off" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debanding: Fra"
+          }
+        }
+      }
+    },
     "Picture Enhancement" : {
       "localizations" : {
         "da" : {

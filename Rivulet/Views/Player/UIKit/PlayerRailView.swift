@@ -48,9 +48,14 @@ final class PlayerRailView: UIView {
     let qualityButton = TransportControlButton(
         icon: UIImage(systemName: "dial.medium"), accessibilityLabel: String(localized: "Quality"),
         diameter: Metrics.toolDiameter)
-    /// Live TV and VOD, while an upscale stage exists: switches picture enhancement on and off in place.
+    /// Live TV and VOD, while an upscale stage exists: switches upscaling on and off in place.
     let enhanceButton = TransportControlButton(
-        icon: UIImage(systemName: "wand.and.stars"), accessibilityLabel: String(localized: "Picture Enhancement"),
+        icon: UIImage(systemName: "wand.and.stars"), accessibilityLabel: String(localized: "Upscaling"),
+        diameter: Metrics.toolDiameter)
+    /// Live TV and VOD, while a deband stage runs: switches debanding on and off in place.
+    let debandButton = TransportControlButton(
+        icon: UIImage(systemName: "circle.lefthalf.filled.righthalf.striped.horizontal"),
+        accessibilityLabel: String(localized: "Debanding"),
         diameter: Metrics.toolDiameter)
     /// VOD only, once a relay is configured: the room menu.
     let watchTogetherButton = TransportControlButton(
@@ -106,6 +111,7 @@ final class PlayerRailView: UIView {
     var onFilter: (() -> Void)?
     var onQuality: (() -> Void)?
     var onEnhance: (() -> Void)?
+    var onDeband: (() -> Void)?
     var onWatchTogether: (() -> Void)?
     var onGoLive: (() -> Void)?
     var onRecord: (() -> Void)?
@@ -133,7 +139,7 @@ final class PlayerRailView: UIView {
         toolRow.alignment = .center
         skipPillSlot.isHidden = true
         skipPillSlot.isUserInteractionEnabled = false
-        [skipPillSlot, multiviewButton, recordButton, goLiveButton, subtitlesButton, audioButton, enhanceButton, filterButton, qualityButton,
+        [skipPillSlot, multiviewButton, recordButton, goLiveButton, subtitlesButton, audioButton, enhanceButton, debandButton, filterButton, qualityButton,
          watchTogetherButton].forEach {
             toolRow.addArrangedSubview($0)
         }
@@ -192,6 +198,7 @@ final class PlayerRailView: UIView {
         filterButton.onPress = { [weak self] in self?.onFilter?() }
         qualityButton.onPress = { [weak self] in self?.onQuality?() }
         enhanceButton.onPress = { [weak self] in self?.onEnhance?() }
+        debandButton.onPress = { [weak self] in self?.onDeband?() }
         watchTogetherButton.onPress = { [weak self] in self?.onWatchTogether?() }
         goLiveButton.onPress = { [weak self] in self?.onGoLive?() }
         recordButton.onPress = { [weak self] in self?.onRecord?() }
@@ -207,6 +214,7 @@ final class PlayerRailView: UIView {
         filterButton.isHidden = true
         qualityButton.isHidden = true
         enhanceButton.isHidden = true
+        debandButton.isHidden = true
         watchTogetherButton.isHidden = true
         // Live TV only, and only in the states that give them meaning.
         goLiveButton.isHidden = true
@@ -224,14 +232,25 @@ final class PlayerRailView: UIView {
         qualityButton.isHidden = !available
     }
 
-    /// Show the Picture Enhancement toggle (only while an upscale stage exists).
+    /// Show the Upscaling toggle (only while an upscale stage exists).
     func setEnhanceAvailable(_ available: Bool) {
         enhanceButton.isHidden = !available
     }
 
-    /// Filled stars while enhancement is on, the struck-through glyph while it is off.
+    /// Filled stars while upscaling is on, the struck-through glyph while it is off.
     func setEnhanceActive(_ active: Bool) {
         enhanceButton.setIcon(UIImage(systemName: active ? "wand.and.stars" : "wand.and.stars.inverse"))
+    }
+
+    /// Show the Debanding toggle (only while a deband stage runs).
+    func setDebandAvailable(_ available: Bool) {
+        debandButton.isHidden = !available
+    }
+
+    /// The striped glyph while debanding is on, the plain half-filled circle while it is off.
+    func setDebandActive(_ active: Bool) {
+        debandButton.setIcon(UIImage(systemName: active
+            ? "circle.lefthalf.filled.righthalf.striped.horizontal" : "circle.lefthalf.filled"))
     }
 
     func setWatchTogetherAvailable(_ available: Bool) {

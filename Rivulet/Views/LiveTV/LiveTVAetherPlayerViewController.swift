@@ -481,12 +481,19 @@ final class LiveTVAetherPlayerViewController: UIViewController {
             }
             .store(in: &cancellables)
 
-        // The Picture Enhancement button: there while an upscale stage exists, glyph follows the switch.
-        Publishers.CombineLatest(aether.$pictureEnhancementsAvailable, aether.$pictureEnhancementsEnabled)
+        // The Upscaling and Debanding buttons: each there while its stage exists, glyph follows its switch.
+        Publishers.CombineLatest(aether.$upscaleAvailable, aether.$upscaleEnabled)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] available, enabled in
                 self?.railView.setEnhanceAvailable(available)
                 self?.railView.setEnhanceActive(enabled)
+            }
+            .store(in: &cancellables)
+        Publishers.CombineLatest(aether.$debandAvailable, aether.$debandEnabled)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] available, enabled in
+                self?.railView.setDebandAvailable(available)
+                self?.railView.setDebandActive(enabled)
             }
             .store(in: &cancellables)
         // Keep the rail's audio meta line current as the engine reports tracks.
@@ -898,7 +905,8 @@ final class LiveTVAetherPlayerViewController: UIViewController {
         railView.onSubtitlesHold = { [weak self] in self?.toggleSubtitles() }
         railView.onAudio = { [weak self] in self?.presentAudioPanel() }
         railView.onQuality = { [weak self] in self?.presentStreamPanel() }
-        railView.onEnhance = { [weak self] in self?.togglePictureEnhancement() }
+        railView.onEnhance = { [weak self] in self?.toggleUpscaling() }
+        railView.onDeband = { [weak self] in self?.toggleDebanding() }
         railView.onInfo = { [weak self] in self?.presentInfoPanel() }
         railView.onUpNext = { [weak self] in self?.openChannelsFromRail() }
         railView.onScores = { [weak self] in self?.presentScoresPanel() }
@@ -1387,13 +1395,23 @@ final class LiveTVAetherPlayerViewController: UIViewController {
         }
     }
 
-    /// The rail's Picture Enhancement button: upscale and debanding on or off in place, no reload.
-    private func togglePictureEnhancement() {
+    /// The rail's Upscaling button: upscaling on or off in place, no reload.
+    private func toggleUpscaling() {
         guard let aether = aetherPlayer else { return }
-        aether.togglePictureEnhancements()
-        railView.showNote(aether.pictureEnhancementsEnabled
-            ? String(localized: "Picture Enhancement: On")
-            : String(localized: "Picture Enhancement: Off"))
+        aether.toggleUpscale()
+        railView.showNote(aether.upscaleEnabled
+            ? String(localized: "Upscaling: On")
+            : String(localized: "Upscaling: Off"))
+        restartAutoHide()
+    }
+
+    /// The rail's Debanding button: debanding on or off in place, no reload.
+    private func toggleDebanding() {
+        guard let aether = aetherPlayer else { return }
+        aether.toggleDeband()
+        railView.showNote(aether.debandEnabled
+            ? String(localized: "Debanding: On")
+            : String(localized: "Debanding: Off"))
         restartAutoHide()
     }
 

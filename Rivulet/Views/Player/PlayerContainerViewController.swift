@@ -1010,19 +1010,19 @@ class PlayerContainerViewController: UIViewController {
             }
             .store(in: &cancellables)
 
-        // Picture Enhancement: on the rail only while the engine runs an upscale stage (VOD with
+        // Upscaling: on the rail only while the engine runs an upscale stage (VOD with
         // Upscale SD and 720p / Upscale 1080p on); follows the player across item swaps.
         rail.onEnhance = { [weak self] in
             guard let player = self?.viewModel?.aetherPlayer else { return }
-            player.togglePictureEnhancements()
-            self?.rail?.showNote(player.pictureEnhancementsEnabled
-                ? String(localized: "Picture Enhancement: On")
-                : String(localized: "Picture Enhancement: Off"))
+            player.toggleUpscale()
+            self?.rail?.showNote(player.upscaleEnabled
+                ? String(localized: "Upscaling: On")
+                : String(localized: "Upscaling: Off"))
         }
         vm.$aetherPlayer
             .map { player -> AnyPublisher<(Bool, Bool), Never> in
                 guard let player else { return Just((false, true)).eraseToAnyPublisher() }
-                return Publishers.CombineLatest(player.$pictureEnhancementsAvailable, player.$pictureEnhancementsEnabled)
+                return Publishers.CombineLatest(player.$upscaleAvailable, player.$upscaleEnabled)
                     .map { ($0, $1) }
                     .eraseToAnyPublisher()
             }
@@ -1031,6 +1031,28 @@ class PlayerContainerViewController: UIViewController {
             .sink { [weak rail] available, enabled in
                 rail?.setEnhanceAvailable(available)
                 rail?.setEnhanceActive(enabled)
+            }
+            .store(in: &cancellables)
+        // Debanding: on the rail only while a deband stage runs for the session.
+        rail.onDeband = { [weak self] in
+            guard let player = self?.viewModel?.aetherPlayer else { return }
+            player.toggleDeband()
+            self?.rail?.showNote(player.debandEnabled
+                ? String(localized: "Debanding: On")
+                : String(localized: "Debanding: Off"))
+        }
+        vm.$aetherPlayer
+            .map { player -> AnyPublisher<(Bool, Bool), Never> in
+                guard let player else { return Just((false, true)).eraseToAnyPublisher() }
+                return Publishers.CombineLatest(player.$debandAvailable, player.$debandEnabled)
+                    .map { ($0, $1) }
+                    .eraseToAnyPublisher()
+            }
+            .switchToLatest()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak rail] available, enabled in
+                rail?.setDebandAvailable(available)
+                rail?.setDebandActive(enabled)
             }
             .store(in: &cancellables)
     }

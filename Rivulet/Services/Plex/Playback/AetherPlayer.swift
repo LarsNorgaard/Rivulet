@@ -40,12 +40,15 @@ final class AetherPlayer: PlayerProtocol {
     /// on the main queue in wireUpPublishers so the host overlay binds directly.
     @Published private(set) var subtitleCues: [AetherSubtitleCue] = []
 
-    /// True while an upscale stage exists for the session, so the in-player Picture Enhancement
-    /// toggle has something to switch. Stays true while the switch is off (the engine keeps the
-    /// stage's status). The engine publishes no deband status, so the stage is the signal.
-    @Published private(set) var pictureEnhancementsAvailable = false
-    /// Mirrors `AetherEngine.pictureEnhancementsEnabled`.
-    @Published private(set) var pictureEnhancementsEnabled = true
+    /// True while an upscale stage exists for the session, so the in-player Upscaling button has
+    /// something to switch. Stays true while the switch is off (the engine keeps the stage's status).
+    @Published private(set) var upscaleAvailable = false
+    /// Mirrors `AetherEngine.upscaleEnabled`.
+    @Published private(set) var upscaleEnabled = true
+    /// True while a deband stage runs for the session (`AetherEngine.debandActive`).
+    @Published private(set) var debandAvailable = false
+    /// Mirrors `AetherEngine.debandEnabled`.
+    @Published private(set) var debandEnabled = true
     /// The active subtitle track's ASS script, or nil when that track is not
     /// ASS/SSA or its sidecar header has not decoded yet. The caption overlay
     /// renders the track's raw event lines through libass against it.
@@ -369,11 +372,20 @@ final class AetherPlayer: PlayerProtocol {
             .map { $0 != nil }
             .removeDuplicates()
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] available in self?.pictureEnhancementsAvailable = available }
+            .sink { [weak self] available in self?.upscaleAvailable = available }
             .store(in: &cancellables)
-        engine.$pictureEnhancementsEnabled
+        engine.$upscaleEnabled
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] enabled in self?.pictureEnhancementsEnabled = enabled }
+            .sink { [weak self] enabled in self?.upscaleEnabled = enabled }
+            .store(in: &cancellables)
+        engine.$debandActive
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] active in self?.debandAvailable = active }
+            .store(in: &cancellables)
+        engine.$debandEnabled
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] enabled in self?.debandEnabled = enabled }
             .store(in: &cancellables)
 
         engine.$activeAudioTrackIndex
@@ -1825,9 +1837,14 @@ final class AetherPlayer: PlayerProtocol {
     /// route's start-up latency (see `loadLive`).
     var isOnSoftwareRoute: Bool { engine.videoRoute == .software }
 
-    /// Flips picture enhancement (upscale and deband) in place, with no reload.
-    func togglePictureEnhancements() {
-        engine.setPictureEnhancementsEnabled(!engine.pictureEnhancementsEnabled)
+    /// Flips upscaling in place, with no reload.
+    func toggleUpscale() {
+        engine.setUpscaleEnabled(!engine.upscaleEnabled)
+    }
+
+    /// Flips debanding in place, with no reload.
+    func toggleDeband() {
+        engine.setDebandEnabled(!engine.debandEnabled)
     }
 
     // MARK: - Tracks
