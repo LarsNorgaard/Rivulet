@@ -13,7 +13,7 @@ on:
       height_audio:
         description: TrueHD Atmos and DTS:X height channels
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: read
