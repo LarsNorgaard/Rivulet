@@ -39,9 +39,10 @@ enum OpenSourceLicenses {
     static let ffmpegSourceURL = "https://github.com/superuser404notfound/FFmpegBuild"
 
     /// Where the corresponding AetherEngine source for the version linked by this app can be
-    /// obtained, as required to satisfy the LGPL v3. Rivulet links the upstream release
-    /// unmodified; this URL and the tag cited in the entry below must track the SPM pin.
-    static let aetherSourceURL = "https://github.com/superuser404notfound/AetherEngine"
+    /// obtained, as required to satisfy the LGPL v3. This build links a modified fork
+    /// (upstream 7.84.0 plus later upstream commits and the FEL-to-HDR10 changes), pinned
+    /// by revision; this URL and the commit cited in the entry below must track the SPM pin.
+    static let aetherSourceURL = "https://github.com/LarsNorgaard/AetherEngine"
 
     /// Shown at the top of the Licenses & Legal screen.
     static let appLicense = """
@@ -60,7 +61,7 @@ enum OpenSourceLicenses {
         [
             Entry(
                 name: "AetherEngine",
-                summary: "Video playback engine — the default player for on-demand titles. Dynamically linked and used under the GNU Lesser General Public License, version 3, with an Apple Store / DRM Exception. Copyright © 2026 Vincent Herbst. The complete corresponding source for the exact version linked by this app (tag 7.84.0, commit da31ca6) is available at \(aetherSourceURL).",
+                summary: "Video playback engine — the default player for on-demand titles. Dynamically linked and used under the GNU Lesser General Public License, version 3, with an Apple Store / DRM Exception. Copyright © 2026 Vincent Herbst. This app links a modified version: a fork based on AetherEngine 7.84.0 with later upstream changes and added FEL-to-HDR10 tone mapping. The complete corresponding source for the exact version linked by this app (commit 39b13510) is available at \(aetherSourceURL).",
                 licenseText: aetherLGPLv3
             ),
             Entry(
