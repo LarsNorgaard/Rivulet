@@ -234,6 +234,7 @@ enum SettingsContent {
         case .dolbyVisionPicker:      return dolbyVisionPicker
         case .felToneMapTargetPeakPicker: return felToneMapTargetPeakPicker
         case .audioPassthroughPicker: return audioPassthroughPicker
+        case .dolbyVisionProfile5Picker: return dolbyVisionProfile5Picker
         case .subtitleModePicker:     return subtitleModePicker
         case .autoplayLimitPicker:    return autoplayLimitPicker
         case .homeQualityPicker:      return qualityPicker(home: true)
@@ -411,6 +412,15 @@ enum SettingsContent {
             SettingsRowItem(id: "apt_\(mode.rawValue)", verbatim: mode.title, kind: .option(
                 isSelected: { AudioPassthroughMode.current() == mode },
                 select: { SettingsStore.setString(AudioPassthroughMode.key, mode.rawValue) }))
+        }
+    }
+
+    /// Read at load time by the player (`DolbyVisionProfile5Mode.current()`).
+    private static var dolbyVisionProfile5Picker: [SettingsRowItem] {
+        DolbyVisionProfile5Mode.allCases.map { mode in
+            SettingsRowItem(id: "dv5_\(mode.rawValue)", verbatim: mode.title, kind: .option(
+                isSelected: { DolbyVisionProfile5Mode.current() == mode },
+                select: { SettingsStore.setString(DolbyVisionProfile5Mode.key, mode.rawValue) }))
         }
     }
 
@@ -681,6 +691,12 @@ enum SettingsContent {
                                         kind: .navigationValue(.felToneMapTargetPeakPicker, value: {
                                             FELToneMapTargetPeak.label(FELToneMapTargetPeak.current())
                                         })))
+#if os(tvOS)
+            rows.append(SettingsRowItem(id: "dolbyVisionProfile5", title: "Dolby Vision på HDR10 TV",
+                                        kind: .navigationValue(.dolbyVisionProfile5Picker, value: {
+                                            DolbyVisionProfile5Mode.current().title
+                                        })))
+#endif
         }
         return rows
     }

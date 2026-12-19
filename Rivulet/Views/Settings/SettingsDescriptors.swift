@@ -777,6 +777,7 @@ enum SettingsDescriptorStore {
         case .dolbyVisionPicker: return ("4k.tv", .systemIndigo)
         case .felToneMapTargetPeakPicker: return ("sun.max.fill", .systemYellow)
         case .audioPassthroughPicker: return ("hifireceiver", .systemCyan)
+        case .dolbyVisionProfile5Picker: return ("4k.tv.fill", .systemIndigo)
         case .subtitleModePicker: return ("captions.bubble", .systemYellow)
         case .autoplayLimitPicker: return ("moon.zzz", .systemPurple)
         case .homeQualityPicker: return ("house.fill", .systemBlue)

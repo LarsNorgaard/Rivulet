@@ -1272,8 +1272,26 @@ final class AetherPlayer: PlayerProtocol {
         options.foldsDolbyVisionFEL = dv.foldsCurves
         options.dolbyVisionHandling = dv.baseLayerOnly ? .baseLayerOnlyForProfile7 : .automatic
         options.preferDualLayerDolbyVision = dv.dualLayer
-        options.videoProcessing = dv.dualLayer && !Self.displaySupportsDolbyVision
-            ? VideoProcessingOptions(targetPeakNits: Double(FELToneMapTargetPeak.current())) : nil
+        // Settings > Playback > Dolby Vision > FEL Tone Map Peak (FEL-to-HDR10). Dual Layer on an
+        // HDR10-only TV tone maps to HDR10 and needs its target peak (`FELToneMapTargetPeak`,
+        // device-local, 600-4000 nits starting with the next title) instead of nil. Settings >
+        // Playback > Dolby Vision > Dolby Vision på HDR10 TV (tvOS, HDR10-only TV): own conversion
+        // lets the engine reconstruct Profile 5 as HDR10, Apple leaves it to Apple's decoder. A
+        // Profile 5 title takes `videoProcessing` even when the Profile 7 mode is not Dual Layer;
+        // the target peak is the TV's, shared with FEL-to-HDR10.
+#if os(tvOS)
+        let p5Converts = DolbyVisionProfile5Mode.current().hostValues().converts
+#else
+        let p5Converts = false
+#endif
+        let hdr10OnlyTV = !Self.displaySupportsDolbyVision
+        if (dv.dualLayer && hdr10OnlyTV) || (Self.buildsFEL && hdr10OnlyTV && p5Converts) {
+            var processing = VideoProcessingOptions(targetPeakNits: Double(FELToneMapTargetPeak.current()))
+            processing.convertsDolbyVisionProfile5 = p5Converts
+            options.videoProcessing = processing
+        } else {
+            options.videoProcessing = nil
+        }
         // The engine takes it only for SDR below 1080p and switches it off if it can't keep up.
         options.upscalesLowResolutionVideo = UserDefaults.standard.bool(forKey: Self.upscaleKey)
         options.audioDelaySeconds = AudioSync.seconds()
