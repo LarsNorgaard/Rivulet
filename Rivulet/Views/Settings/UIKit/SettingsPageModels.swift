@@ -1738,7 +1738,8 @@ enum SettingsContent {
     private static var about: [SettingsRowItem] {
         let short = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.0"
         let build = (Bundle.main.infoDictionary?["CFBundleVersion"] as? String) ?? "1"
-        let version = "\(short) (\(build))"
+        let modBuild = (Bundle.main.infoDictionary?["RivuletModBuild"] as? String) ?? ""
+        let version = modBuild.isEmpty ? "\(short) (\(build))" : "\(short).\(modBuild) (\(build))"
         return [
             SettingsRowItem(id: "about_version", title: "Version", kind: .info(value: { version })),
             SettingsRowItem(id: "leaveTip", title: "Leave a Tip", kind: .action(destructive: false, handler: { vc in

@@ -33,6 +33,10 @@
 			</array>
 		</dict>
 	</array>
+	<!-- Our own build counter, shown in Settings > About as 1.4.2.xxx. Set in the
+	     project (RIVULET_MOD_BUILD) or on the xcodebuild command line. -->
+	<key>RivuletModBuild</key>
+	<string>$(RIVULET_MOD_BUILD)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<!-- Users connect to their own media servers (a Plex server, or an IPTV/M3U
