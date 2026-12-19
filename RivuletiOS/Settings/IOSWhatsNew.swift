@@ -13,6 +13,7 @@ enum IOSChangelog {
             "Library has an Edit button to reorder your libraries or hide ones you don't use",
             "Account > Home rows, hero sources and Hero Playlists now use simple check lists",
             "The account button now sits with the other toolbar buttons and moves with them",
+            "Updated AetherEngine to 7.84.0",
         ]),
         ("1.4.1 (144)", [
             "Redesigned Music to match Apple Music, with sorts, filters and an A to Z index",
