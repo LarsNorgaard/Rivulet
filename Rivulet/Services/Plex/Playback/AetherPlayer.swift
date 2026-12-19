@@ -1288,10 +1288,16 @@ final class AetherPlayer: PlayerProtocol {
         if (dv.dualLayer && hdr10OnlyTV) || (Self.buildsFEL && hdr10OnlyTV && p5Converts) {
             var processing = VideoProcessingOptions(targetPeakNits: Double(FELToneMapTargetPeak.current()))
             processing.convertsDolbyVisionProfile5 = p5Converts
+            // HDR10 titles keep the display's own tone mapping unless Dual Layer asked for the engine's,
+            // as before the Profile 5 setting existed.
+            processing.tonemapsHDR10 = dv.dualLayer
             options.videoProcessing = processing
         } else {
             options.videoProcessing = nil
         }
+        print("[AetherPlayer] DV P5 setting: \(p5Converts ? "Own Conversion" : "Apple Dolby Vision"), "
+              + "HDR10-only TV: \(hdr10OnlyTV), FEL build: \(Self.buildsFEL), "
+              + "videoProcessing: \(options.videoProcessing != nil)")
         // The engine takes it only for SDR below 1080p and switches it off if it can't keep up.
         options.upscalesLowResolutionVideo = UserDefaults.standard.bool(forKey: Self.upscaleKey)
         options.audioDelaySeconds = AudioSync.seconds()
