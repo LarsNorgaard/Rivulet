@@ -1278,6 +1278,13 @@ final class AetherPlayer: PlayerProtocol {
         options.upscalesLowResolutionVideo = UserDefaults.standard.bool(forKey: Self.upscaleKey)
         options.audioDelaySeconds = AudioSync.seconds()
         options.audioShaping = Self.audioShaping()
+        // Settings > Playback > Audio Passthrough: the track leaves undecoded as IEC 61937 bursts, so
+        // the receiver decodes it and shows its format. The engine decides per load and decodes as
+        // before off HDMI, with Continuous Audio on, at a speed other than 1 or with shaping asked
+        // (Stereo with Subwoofer wins).
+        let passthrough = AudioPassthroughMode.current().hostValues(isLive: isLive)
+        options.audioBitstreamPassthrough = passthrough.passthrough
+        options.audioBitstreamPassthroughLossless = passthrough.lossless
         // Read ahead as far as the engine's disk budget allows; live sizes its own window.
         if !isLive {
             options.forwardBufferSegments = .max

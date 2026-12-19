@@ -46,6 +46,8 @@ enum SettingsDescriptorStore {
         if id.hasPrefix("hs_") { return descriptors["heightSpeakers"] }
         if id == "dv7_dualLayer" { return descriptors["dolbyVisionDualLayer"] }
         if id.hasPrefix("dv7_") { return descriptors["dolbyVision"] }
+        if id == "apt_lossless" { return descriptors["audioPassthroughLossless"] }
+        if id.hasPrefix("apt_") { return descriptors["audioPassthrough"] }
         if id.hasPrefix("sm_") { return descriptors["subtitleMode"] }
         if id.hasPrefix("ai_") { return descriptors["appIcon"] }
         if id.hasPrefix("hh_") { return descriptors["homeHero"] }
@@ -283,6 +285,14 @@ enum SettingsDescriptorStore {
         "stereoWithSubwoofer": SettingDescriptor(
             icon: "hifispeaker.2",
             description: "Plays surround soundtracks as stereo with the subwoofer channel mixed into left and right, for 2.1 speakers on a stereo connection."
+        ),
+        "audioPassthrough": SettingDescriptor(
+            icon: "hifireceiver",
+            description: "Sends the soundtrack to your receiver undecoded, so the receiver plays it and shows its format. Dolby Digital and DTS sends Dolby Digital, Dolby Digital Plus and DTS; All Formats adds Dolby TrueHD and DTS-HD, DTS:X included. Turn off Continuous Audio Connection in the Apple TV's Audio Format settings."
+        ),
+        "audioPassthroughLossless": SettingDescriptor(
+            icon: "hifireceiver",
+            description: "Also sends Dolby TrueHD and DTS-HD whole, Atmos and DTS:X included. For a receiver connected straight to the Apple TV; behind a TV, TrueHD plays decoded. Experimental."
         ),
         "dolbyVision": SettingDescriptor(
             icon: "4k.tv",
@@ -766,6 +776,7 @@ enum SettingsDescriptorStore {
         case .heightSpeakersPicker: return ("hifispeaker.2", .systemCyan)
         case .dolbyVisionPicker: return ("4k.tv", .systemIndigo)
         case .felToneMapTargetPeakPicker: return ("sun.max.fill", .systemYellow)
+        case .audioPassthroughPicker: return ("hifireceiver", .systemCyan)
         case .subtitleModePicker: return ("captions.bubble", .systemYellow)
         case .autoplayLimitPicker: return ("moon.zzz", .systemPurple)
         case .homeQualityPicker: return ("house.fill", .systemBlue)

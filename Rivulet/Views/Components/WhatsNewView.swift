@@ -155,6 +155,10 @@ struct WhatsNewView: View {
     // MARK: - Changelog Data
 
     static let changelogs: [(version: String, features: [String])] = [
+        ("1.4.1 (145)", [
+            "New Audio Passthrough setting in Playback sends Dolby and DTS soundtracks to your receiver undecoded, so it shows the real format. All Formats adds Dolby TrueHD and DTS:X (experimental)",
+            "Updated AetherEngine to 7.84.0",
+        ]),
         ("1.4.1 (144)", [
             "New Theme Music setting in Appearance plays a show's theme song on its details",
             "## Fixes",

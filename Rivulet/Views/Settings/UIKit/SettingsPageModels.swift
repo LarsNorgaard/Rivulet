@@ -233,6 +233,7 @@ enum SettingsContent {
         case .heightSpeakersPicker:   return heightSpeakersPicker
         case .dolbyVisionPicker:      return dolbyVisionPicker
         case .felToneMapTargetPeakPicker: return felToneMapTargetPeakPicker
+        case .audioPassthroughPicker: return audioPassthroughPicker
         case .subtitleModePicker:     return subtitleModePicker
         case .autoplayLimitPicker:    return autoplayLimitPicker
         case .homeQualityPicker:      return qualityPicker(home: true)
@@ -401,6 +402,15 @@ enum SettingsContent {
             SettingsRowItem(id: "feltm_\(nits)", verbatim: FELToneMapTargetPeak.label(nits), kind: .option(
                 isSelected: { FELToneMapTargetPeak.current() == nits },
                 select: { SettingsStore.setInt(FELToneMapTargetPeak.key, nits) }))
+        }
+    }
+
+    /// Read at load time by the player (`AudioPassthroughMode.current()`).
+    private static var audioPassthroughPicker: [SettingsRowItem] {
+        AudioPassthroughMode.allCases.map { mode in
+            SettingsRowItem(id: "apt_\(mode.rawValue)", verbatim: mode.title, kind: .option(
+                isSelected: { AudioPassthroughMode.current() == mode },
+                select: { SettingsStore.setString(AudioPassthroughMode.key, mode.rawValue) }))
         }
     }
 
@@ -649,6 +659,8 @@ enum SettingsContent {
         ] + dolbyVisionRows + [
             toggle("upscaleLowResolution", "Upscale SD and 720p", key: AetherPlayer.upscaleKey, default: false),
             toggle("stereoWithSubwoofer", "Stereo with Subwoofer", key: StereoWithSubwoofer.key, default: false),
+            SettingsRowItem(id: "audioPassthrough", title: "Audio Passthrough",
+                            kind: .navigationValue(.audioPassthroughPicker, value: { AudioPassthroughMode.current().title })),
         ] + selfBuiltHomeTheaterRows + [
             .header("Filtering"),
             SettingsRowItem(id: "cat_contentFilter", title: "Content Filtering",
