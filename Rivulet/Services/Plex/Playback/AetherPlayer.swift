@@ -1261,14 +1261,19 @@ final class AetherPlayer: PlayerProtocol {
            let layout = SpatialSpeakerLayout(rawValue: UserDefaults.standard.string(forKey: Self.heightSpeakersKey) ?? "") {
             options.objectAudioRendering = .render(layout)
         }
-        // Settings > Playback > Dolby Vision (#811). The engine doesn't check the panel for the
-        // dual-layer route, so keep the native route where the TV can't show Dolby Vision.
+        // Settings > Playback > Dolby Vision (#811). Dual Layer composes both layers wherever the
+        // build carries the composer; on an HDR10-only TV the engine tone maps the composition to the
+        // target peak (FEL-to-HDR10) instead of keeping the Dolby Vision output, so the target is set
+        // together with the preference, never alone. Needs a package with the FEL-to-HDR10 route (the
+        // fork); against upstream the dual-layer route serves Dolby Vision no HDR10-only TV can show.
         let dvMode = DolbyVisionProfile7Mode.current()
         let dv = dvMode.hostValues(dualLayerBuilt: Self.buildsFEL)
         appliedDolbyVisionMode = dvMode
         options.foldsDolbyVisionFEL = dv.foldsCurves
         options.dolbyVisionHandling = dv.baseLayerOnly ? .baseLayerOnlyForProfile7 : .automatic
-        options.preferDualLayerDolbyVision = dv.dualLayer && Self.displaySupportsDolbyVision
+        options.preferDualLayerDolbyVision = dv.dualLayer
+        options.videoProcessing = dv.dualLayer && !Self.displaySupportsDolbyVision
+            ? VideoProcessingOptions(targetPeakNits: Double(FELToneMapTargetPeak.current())) : nil
         // The engine takes it only for SDR below 1080p and switches it off if it can't keep up.
         options.upscalesLowResolutionVideo = UserDefaults.standard.bool(forKey: Self.upscaleKey)
         options.audioDelaySeconds = AudioSync.seconds()

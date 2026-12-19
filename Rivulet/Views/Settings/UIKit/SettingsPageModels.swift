@@ -232,6 +232,7 @@ enum SettingsContent {
         case .skipBackIntervalPicker: return skipBackIntervalPicker
         case .heightSpeakersPicker:   return heightSpeakersPicker
         case .dolbyVisionPicker:      return dolbyVisionPicker
+        case .felToneMapTargetPeakPicker: return felToneMapTargetPeakPicker
         case .subtitleModePicker:     return subtitleModePicker
         case .autoplayLimitPicker:    return autoplayLimitPicker
         case .homeQualityPicker:      return qualityPicker(home: true)
@@ -392,6 +393,14 @@ enum SettingsContent {
             SettingsRowItem(id: "dv7_\(mode.rawValue)", verbatim: mode.title, kind: .option(
                 isSelected: { DolbyVisionProfile7Mode.current() == mode },
                 select: { SettingsStore.setString(DolbyVisionProfile7Mode.key, mode.rawValue) }))
+        }
+    }
+
+    private static var felToneMapTargetPeakPicker: [SettingsRowItem] {
+        FELToneMapTargetPeak.choices.map { nits in
+            SettingsRowItem(id: "feltm_\(nits)", verbatim: FELToneMapTargetPeak.label(nits), kind: .option(
+                isSelected: { FELToneMapTargetPeak.current() == nits },
+                select: { SettingsStore.setInt(FELToneMapTargetPeak.key, nits) }))
         }
     }
 
@@ -649,11 +658,19 @@ enum SettingsContent {
         ]
     }
 
-    /// Only where the TV takes Dolby Vision (#811).
+    /// Only where the TV takes Dolby Vision (#811) — or on a self-build with FEL, where Dual Layer
+    /// tone maps to HDR10 on an HDR10-only TV and needs its target peak.
     private static var dolbyVisionRows: [SettingsRowItem] {
-        guard AetherPlayer.displaySupportsDolbyVision else { return [] }
-        return [SettingsRowItem(id: "dolbyVision", title: "Dolby Vision",
-                                kind: .navigationValue(.dolbyVisionPicker, value: { DolbyVisionProfile7Mode.current().title }))]
+        guard AetherPlayer.displaySupportsDolbyVision || AetherPlayer.buildsFEL else { return [] }
+        var rows = [SettingsRowItem(id: "dolbyVision", title: "Dolby Vision",
+                                    kind: .navigationValue(.dolbyVisionPicker, value: { DolbyVisionProfile7Mode.current().title }))]
+        if AetherPlayer.buildsFEL, !AetherPlayer.displaySupportsDolbyVision {
+            rows.append(SettingsRowItem(id: "felToneMapTargetPeak", title: "FEL Tone Map Peak",
+                                        kind: .navigationValue(.felToneMapTargetPeakPicker, value: {
+                                            FELToneMapTargetPeak.label(FELToneMapTargetPeak.current())
+                                        })))
+        }
+        return rows
     }
 
     /// Rows for the self-built options (#609, Scripts/enthusiast-build.py); none in the App Store build.
