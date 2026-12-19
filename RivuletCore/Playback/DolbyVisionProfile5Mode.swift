@@ -4,7 +4,7 @@
 import Foundation
 
 /// How a Dolby Vision Profile 5 title plays on a TV that cannot do Dolby Vision (Settings >
-/// Playback > Home Theater > Dolby Vision på HDR10 TV, tvOS only). Own Conversion (the default) lets the
+/// Playback > Home Theater > Dolby Vision on HDR10 TV, tvOS only). Own Conversion (the default) lets the
 /// engine reconstruct Profile 5 as HDR10 itself; Apple Dolby Vision leaves it to Apple's decoder. Per
 /// device, never synced: it depends on the TV. Applies from the next title.
 enum DolbyVisionProfile5Mode: String, CaseIterable {
@@ -15,7 +15,7 @@ enum DolbyVisionProfile5Mode: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .ownConversion: String(localized: "Egen konvertering")
+        case .ownConversion: String(localized: "Own Conversion")
         case .apple: String(localized: "Apple Dolby Vision")
         }
     }

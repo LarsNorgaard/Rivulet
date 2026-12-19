@@ -53,6 +53,12 @@ jobs:
           python3 Scripts/enthusiast-build.py "${FLAGS[@]}"
           cp RivuletCore/Config/Secrets.swift.template RivuletCore/Config/Secrets.swift
 
+      # Danish UI: merge Localization/da/*.json into the String Catalogs. A no-op
+      # once the catalogs are committed with the translations; fails the build on a
+      # broken translation file instead of shipping English.
+      - name: Merge the Danish translations
+        run: python3 Scripts/apply-translations.py --lang da
+
       # No -onlyUsePackageVersionsFromResolvedFile: height audio adds LibTrueHD,
       # which the committed Package.resolved doesn't list.
       - name: Build Rivulet (Release, Apple TV, unsigned)

@@ -1275,7 +1275,7 @@ final class AetherPlayer: PlayerProtocol {
         // Settings > Playback > Dolby Vision > FEL Tone Map Peak (FEL-to-HDR10). Dual Layer on an
         // HDR10-only TV tone maps to HDR10 and needs its target peak (`FELToneMapTargetPeak`,
         // device-local, 600-4000 nits starting with the next title) instead of nil. Settings >
-        // Playback > Dolby Vision > Dolby Vision på HDR10 TV (tvOS, HDR10-only TV): own conversion
+        // Playback > Dolby Vision > Dolby Vision on HDR10 TV (tvOS, HDR10-only TV): own conversion
         // lets the engine reconstruct Profile 5 as HDR10, Apple leaves it to Apple's decoder. A
         // Profile 5 title takes `videoProcessing` even when the Profile 7 mode is not Dual Layer;
         // the target peak is the TV's, shared with FEL-to-HDR10.

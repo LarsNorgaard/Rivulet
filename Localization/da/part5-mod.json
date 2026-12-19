@@ -1,0 +1,11 @@
+{
+"Audio Passthrough": "Lyd-passthrough",
+"Dolby Digital and DTS": "Dolby Digital og DTS",
+"All Formats": "Alle formater",
+"Sends the soundtrack to your receiver undecoded, so the receiver plays it and shows its format. Dolby Digital and DTS sends Dolby Digital, Dolby Digital Plus and DTS; All Formats adds Dolby TrueHD and DTS-HD, DTS:X included. Turn off Continuous Audio Connection in the Apple TV's Audio Format settings.": "Sender lydsporet uafkodet til din receiver, så receiveren afspiller det og viser formatet. Dolby Digital og DTS sender Dolby Digital, Dolby Digital Plus og DTS. Alle formater tilføjer Dolby TrueHD og DTS-HD, inklusive DTS:X. Slå Vedvarende lydforbindelse fra under Lydformat i Apple TV's indstillinger.",
+"Also sends Dolby TrueHD and DTS-HD whole, Atmos and DTS:X included. For a receiver connected straight to the Apple TV; behind a TV, TrueHD plays decoded. Experimental.": "Sender også Dolby TrueHD og DTS-HD i fuld form, inklusive Atmos og DTS:X. Til en receiver, der er sluttet direkte til Apple TV. Bag et TV afspilles TrueHD afkodet. Eksperimentel.",
+"FEL Tone Map Peak": "FEL-tonemapping, top",
+"Dolby Vision on HDR10 TV": "Dolby Vision på HDR10 TV",
+"Own Conversion": "Egen konvertering",
+"Apple Dolby Vision": "Apple Dolby Vision"
+}

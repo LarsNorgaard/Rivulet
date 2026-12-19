@@ -102,7 +102,7 @@ enum SettingsPage: Hashable, CaseIterable {
         case .dolbyVisionPicker: return String(localized: "Dolby Vision")
         case .felToneMapTargetPeakPicker: return String(localized: "FEL Tone Map Peak")
         case .audioPassthroughPicker: return String(localized: "Audio Passthrough")
-        case .dolbyVisionProfile5Picker: return String(localized: "Dolby Vision på HDR10 TV")
+        case .dolbyVisionProfile5Picker: return String(localized: "Dolby Vision on HDR10 TV")
         case .subtitleModePicker: return String(localized: "Subtitles")
         case .autoplayLimitPicker: return String(localized: "Autoplay Limit")
         case .homeQualityPicker: return String(localized: "Home Streaming")

@@ -692,7 +692,7 @@ enum SettingsContent {
                                             FELToneMapTargetPeak.label(FELToneMapTargetPeak.current())
                                         })))
 #if os(tvOS)
-            rows.append(SettingsRowItem(id: "dolbyVisionProfile5", title: "Dolby Vision på HDR10 TV",
+            rows.append(SettingsRowItem(id: "dolbyVisionProfile5", title: "Dolby Vision on HDR10 TV",
                                         kind: .navigationValue(.dolbyVisionProfile5Picker, value: {
                                             DolbyVisionProfile5Mode.current().title
                                         })))
