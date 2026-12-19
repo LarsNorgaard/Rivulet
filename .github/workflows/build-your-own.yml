@@ -67,16 +67,26 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             build
 
+      # Name the IPA after the version and build actually built
+      # (CFBundleShortVersionString + CFBundleVersion from the tvOS target's
+      # Info.plist), e.g. Rivulet-1.4.2-93.ipa, so files stay apart.
       - name: Package the IPA
+        id: package
         run: |
+          INFO_PLIST=build/Build/Products/Release-appletvos/Rivulet.app/Info.plist
+          VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$INFO_PLIST")"
+          BUILD="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$INFO_PLIST")"
+          IPA_NAME="Rivulet-${VERSION}-${BUILD}.ipa"
+          echo "ipa_name=$IPA_NAME" >> "$GITHUB_OUTPUT"
           mkdir Payload
           cp -R build/Build/Products/Release-appletvos/Rivulet.app Payload/
-          zip -qry Rivulet-unsigned.ipa Payload
+          zip -qry "$IPA_NAME" Payload
 
       - name: Upload the IPA
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          path: Rivulet-unsigned.ipa
+          name: ${{ steps.package.outputs.ipa_name }}
+          path: ${{ steps.package.outputs.ipa_name }}
           archive: false
           if-no-files-found: error
           retention-days: 7
