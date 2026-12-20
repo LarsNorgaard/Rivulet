@@ -288,11 +288,11 @@ enum SettingsDescriptorStore {
         ),
         "audioPassthrough": SettingDescriptor(
             icon: "hifireceiver",
-            description: "Sends the soundtrack to your receiver undecoded, so the receiver plays it and shows its format. Dolby Digital and DTS sends Dolby Digital, Dolby Digital Plus and DTS; All Formats adds Dolby TrueHD and DTS-HD, DTS:X included. Turn off Continuous Audio Connection in the Apple TV's Audio Format settings."
+            description: "Sends the soundtrack to your receiver undecoded, so the receiver plays it and shows its format. Dolby Digital and DTS sends Dolby Digital, Dolby Digital Plus and DTS; All Formats adds Dolby TrueHD and DTS-HD, DTS:X included. Applies from the next title, for films and shows; live TV always decodes. Behind a TV, All Formats plays TrueHD decoded, and the receiver locks on a few seconds after play. Turn off Continuous Audio Connection in the Apple TV's Audio Format settings."
         ),
         "audioPassthroughLossless": SettingDescriptor(
             icon: "hifireceiver",
-            description: "Also sends Dolby TrueHD and DTS-HD whole, Atmos and DTS:X included. For a receiver connected straight to the Apple TV; behind a TV, TrueHD plays decoded. Experimental."
+            description: "Also sends Dolby TrueHD and DTS-HD whole, Atmos and DTS:X included. For a receiver connected straight to the Apple TV; behind a TV, TrueHD plays decoded. Applies from the next title; live TV always decodes. Experimental."
         ),
         "dolbyVision": SettingDescriptor(
             icon: "4k.tv",
