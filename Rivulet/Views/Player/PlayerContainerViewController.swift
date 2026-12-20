@@ -20,7 +20,8 @@ class PlayerContainerViewController: UIViewController {
 
     // MARK: - Properties
 
-    private var hostingController: UIHostingController<AnyView>?
+    /// The SwiftUI root, held only until viewDidLoad builds the hosting controller.
+    private var pendingRootView: AnyView?
     private var rail: PlayerRailView?
     private var progressBar: PlayerProgressBarView?
     private var scrubberProxy: ScrubberFocusProxyView?
@@ -120,9 +121,7 @@ class PlayerContainerViewController: UIViewController {
         // fade below.
         self.modalTransitionStyle = .crossDissolve
 
-        let hosting = UIHostingController(rootView: AnyView(rootView))
-        hosting.view.backgroundColor = .black
-        self.hostingController = hosting
+        self.pendingRootView = AnyView(rootView)
     }
 
     required init?(coder: NSCoder) {
@@ -135,7 +134,15 @@ class PlayerContainerViewController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = .black
 
-        if let hosting = hostingController {
+        // UIKit's own child container, not a stored property: a stored
+        // UIHostingController kept the view model (and the engine, which needs
+        // a moment to free) alive through the container's teardown after
+        // dismissal, fully blocking the main thread on device.
+        var hostingView: UIView?
+        if let root = pendingRootView {
+            pendingRootView = nil
+            let hosting = UIHostingController(rootView: root)
+            hosting.view.backgroundColor = .black
             addChild(hosting)
             view.addSubview(hosting.view)
             hosting.view.translatesAutoresizingMaskIntoConstraints = false
@@ -146,6 +153,7 @@ class PlayerContainerViewController: UIViewController {
                 hosting.view.trailingAnchor.constraint(equalTo: view.trailingAnchor)
             ])
             hosting.didMove(toParent: self)
+            hostingView = hosting.view
         }
 
         #if DEBUG
@@ -154,7 +162,7 @@ class PlayerContainerViewController: UIViewController {
 
         // Created here so it exists before any chrome binding runs; restacked
         // just below the rail once the chrome is built (see below).
-        remoteInput.install(in: view, above: hostingController?.view)
+        remoteInput.install(in: view, above: hostingView)
 
         // Captions sit directly above the video and BELOW every chrome layer
         // added afterwards, so the rail can never be drawn behind them. A plain
@@ -376,8 +384,8 @@ class PlayerContainerViewController: UIViewController {
             return [panel]
         }
         // The SwiftUI error overlay (its own default focus picks the button).
-        if viewModel?.playbackState.isFailed == true, let hostingController {
-            return [hostingController]
+        if viewModel?.playbackState.isFailed == true, let hosting = children.first {
+            return [hosting]
         }
         // Chrome hidden + a skip marker up: the pill is the lone affordance, so
         // it owns focus and a single Select jumps forward. (Ownership is false
