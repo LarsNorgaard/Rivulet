@@ -1132,8 +1132,9 @@ final class ContentFilterManagerTests: XCTestCase {
     }
 
     func testMaskedWordsKeepsPunctuationAndLength() {
-        let masked = manager.maskedWords(for: spoken(["What the shit,", "out loud!"]))
-        XCTAssertEqual(masked.map(\.text), ["What the ****,", "out loud!"])
+        // One heard word per SpokenWord, as the speech model delivers them.
+        let masked = manager.maskedWords(for: spoken(["What", "the", "shit,", "out", "loud!"]))
+        XCTAssertEqual(masked.map(\.text), ["What", "the", "****,", "out", "loud!"])
     }
 
     func testMaskedWordsMasksWholePhrase() {
@@ -1145,23 +1146,23 @@ final class ContentFilterManagerTests: XCTestCase {
     func testMaskedWordsOffWhenFilterDisabled() {
         UserDefaults.standard.set(false, forKey: ContentFilterManager.Keys.enabled)
         manager.refreshSettings()
-        XCTAssertEqual(manager.maskedWords(for: spoken(["What the fuck"])).map(\.text),
+        XCTAssertEqual(manager.maskedWords(for: spoken(["What", "the", "fuck"])).map(\.text),
                        ["What", "the", "fuck"])
     }
 
     func testMaskedWordsOffWhenPaused() {
         manager.setPaused(true)
-        XCTAssertEqual(manager.maskedWords(for: spoken(["What the fuck"])).map(\.text),
+        XCTAssertEqual(manager.maskedWords(for: spoken(["What", "the", "fuck"])).map(\.text),
                        ["What", "the", "fuck"])
         manager.setPaused(false)
-        XCTAssertEqual(manager.maskedWords(for: spoken(["What the fuck"])).map(\.text),
+        XCTAssertEqual(manager.maskedWords(for: spoken(["What", "the", "fuck"])).map(\.text),
                        ["What", "the", "****"])
     }
 
     func testMaskedWordsFollowCategoryToggles() {
         UserDefaults.standard.set(false, forKey: FilterCategory.profanity.enabledDefaultsKey)
         manager.refreshSettings()
-        XCTAssertEqual(manager.maskedWords(for: spoken(["What the shit"])).map(\.text),
+        XCTAssertEqual(manager.maskedWords(for: spoken(["What", "the", "shit"])).map(\.text),
                        ["What", "the", "shit"])
     }
 
@@ -1179,13 +1180,14 @@ final class ContentFilterManagerTests: XCTestCase {
         defer { UserDefaults.standard.removeObject(forKey: ContentFilterManager.Keys.customWords) }
         manager.refreshSettings()
         let masked = manager.maskedWords(for: spoken(["You", "idiots", "all"]))
-        XCTAssertEqual(masked.map(\.text), ["You", "*****", "all"])
+        XCTAssertEqual(masked.map(\.text), ["You", "******", "all"])
     }
 
     func testMaskedWordsLowConfidenceStillMasksInCaptions() {
         // Captions show every heard word, so the audio-only confidence floor
-        // does not apply here.
-        let words = [SpokenWord(text: "damn", start: 0, end: 0.3, confidence: 0.2)]
+        // does not apply here. "fuck" is strong profanity, which mutes at the
+        // default moderate threshold; "damn" (mild) would not mute at all.
+        let words = [SpokenWord(text: "fuck", start: 0, end: 0.3, confidence: 0.2)]
         XCTAssertEqual(manager.maskedWords(for: words).map(\.text), ["****"])
     }
 }

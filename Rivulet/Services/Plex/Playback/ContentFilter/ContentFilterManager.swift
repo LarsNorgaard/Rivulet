@@ -421,8 +421,8 @@ final class ContentFilterManager: ObservableObject {
         let text = words.map(\.text).joined(separator: " ")
         var masked: Set<Int> = []
         for match in ProfanityDictionary.matches(in: text, customTerms: customWords)
-        where match.mutes(enabledCategories: enabledCategories, profanityThreshold: profanityThreshold),
-              match.tokens.upperBound <= owner.count {
+        where match.mutes(enabledCategories: enabledCategories, profanityThreshold: profanityThreshold)
+              && match.tokens.upperBound <= owner.count {
             masked.formUnion(match.tokens.map { owner[$0] })
         }
         guard !masked.isEmpty else { return words }
