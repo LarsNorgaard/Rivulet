@@ -424,6 +424,15 @@ enum SettingsContent {
         }
     }
 
+    /// Read at load time by the player (`DolbyVisionProfile8Mode.current()`).
+    private static var dolbyVisionProfile8Picker: [SettingsRowItem] {
+        DolbyVisionProfile8Mode.allCases.map { mode in
+            SettingsRowItem(id: "dv8_\(mode.rawValue)", verbatim: mode.title, kind: .option(
+                isSelected: { DolbyVisionProfile8Mode.current() == mode },
+                select: { SettingsStore.setString(DolbyVisionProfile8Mode.key, mode.rawValue) }))
+        }
+    }
+
     /// "" is Off; the rest are the layouts the engine renders heights into.
     private static var heightSpeakersPicker: [SettingsRowItem] {
         ["", "5.1.2", "5.1.4", "7.1.2", "7.1.4", "9.1.6"].map { layout in
@@ -695,6 +704,10 @@ enum SettingsContent {
             rows.append(SettingsRowItem(id: "dolbyVisionProfile5", title: "Dolby Vision on HDR10 TV",
                                         kind: .navigationValue(.dolbyVisionProfile5Picker, value: {
                                             DolbyVisionProfile5Mode.current().title
+                                        })))
+            rows.append(SettingsRowItem(id: "dolbyVisionProfile8", title: "Dolby Vision Profile 8 on HDR10 TV",
+                                        kind: .navigationValue(.dolbyVisionProfile8Picker, value: {
+                                            DolbyVisionProfile8Mode.current().title
                                         })))
 #endif
         }

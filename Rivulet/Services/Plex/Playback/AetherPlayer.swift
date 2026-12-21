@@ -1276,18 +1276,24 @@ final class AetherPlayer: PlayerProtocol {
         // HDR10-only TV tone maps to HDR10 and needs its target peak (`FELToneMapTargetPeak`,
         // device-local, 600-4000 nits starting with the next title) instead of nil. Settings >
         // Playback > Dolby Vision > Dolby Vision on HDR10 TV (tvOS, HDR10-only TV): own conversion
-        // lets the engine reconstruct Profile 5 as HDR10, Apple leaves it to Apple's decoder. A
-        // Profile 5 title takes `videoProcessing` even when the Profile 7 mode is not Dual Layer;
+        // lets the engine reconstruct Profile 5 as HDR10, Apple leaves it to Apple's decoder. The same
+        // section's Profile 8 on HDR10 TV setting does the same for Profile 8.x: own conversion tone maps its
+        // HDR10-compatible base layer to the target peak in the engine. A Profile 5 or Profile 8.x title
+        // takes `videoProcessing` even when the Profile 7 mode is not Dual Layer;
         // the target peak is the TV's, shared with FEL-to-HDR10.
 #if os(tvOS)
         let p5Converts = DolbyVisionProfile5Mode.current().hostValues().converts
+        let p8Converts = DolbyVisionProfile8Mode.current().hostValues().converts
 #else
         let p5Converts = false
+        let p8Converts = false
 #endif
         let hdr10OnlyTV = !Self.displaySupportsDolbyVision
-        if (dv.dualLayer && hdr10OnlyTV) || (Self.buildsFEL && hdr10OnlyTV && p5Converts) {
+        if (dv.dualLayer && hdr10OnlyTV) || (Self.buildsFEL && hdr10OnlyTV && p5Converts)
+            || (Self.buildsFEL && hdr10OnlyTV && p8Converts) {
             var processing = VideoProcessingOptions(targetPeakNits: Double(FELToneMapTargetPeak.current()))
             processing.convertsDolbyVisionProfile5 = p5Converts
+            processing.convertsDolbyVisionProfile8 = p8Converts
             // HDR10 titles keep the display's own tone mapping unless Dual Layer asked for the engine's,
             // as before the Profile 5 setting existed.
             processing.tonemapsHDR10 = dv.dualLayer
@@ -1296,6 +1302,7 @@ final class AetherPlayer: PlayerProtocol {
             options.videoProcessing = nil
         }
         print("[AetherPlayer] DV P5 setting: \(p5Converts ? "Own Conversion" : "Apple Dolby Vision"), "
+              + "DV P8 setting: \(p8Converts ? "Own Conversion" : "Apple Dolby Vision"), "
               + "HDR10-only TV: \(hdr10OnlyTV), FEL build: \(Self.buildsFEL), "
               + "videoProcessing: \(options.videoProcessing != nil)")
         // The engine takes it only for SDR below 1080p and switches it off if it can't keep up.
