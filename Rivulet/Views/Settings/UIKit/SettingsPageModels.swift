@@ -235,6 +235,7 @@ enum SettingsContent {
         case .felToneMapTargetPeakPicker: return felToneMapTargetPeakPicker
         case .audioPassthroughPicker: return audioPassthroughPicker
         case .dolbyVisionProfile5Picker: return dolbyVisionProfile5Picker
+        case .dolbyVisionProfile8Picker: return dolbyVisionProfile8Picker
         case .subtitleModePicker:     return subtitleModePicker
         case .autoplayLimitPicker:    return autoplayLimitPicker
         case .homeQualityPicker:      return qualityPicker(home: true)
