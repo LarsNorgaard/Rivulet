@@ -1325,7 +1325,7 @@
 			repositoryURL = "https://github.com/LarsNorgaard/AetherEngine";
 			requirement = {
 				kind = revision;
-				revision = 53635b215f1b4a3debb308ee023488e7643d5604;
+				revision = 09308c6e7f51afbf23673b964954b4f9e52615c3;
 			};
 			traits = (
 				DolbyVisionFelCurves,
