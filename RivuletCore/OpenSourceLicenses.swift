@@ -61,7 +61,7 @@ enum OpenSourceLicenses {
         [
             Entry(
                 name: "AetherEngine",
-                summary: "Video playback engine — the default player for on-demand titles. Dynamically linked and used under the GNU Lesser General Public License, version 3, with an Apple Store / DRM Exception. Copyright © 2026 Vincent Herbst. This app links a modified version: a fork based on AetherEngine 7.84.0 with later upstream changes and added FEL-to-HDR10 tone mapping and Dolby Vision Profile 5 to HDR10 conversion. The complete corresponding source for the exact version linked by this app (commit 11acea32) is available at \(aetherSourceURL).",
+                summary: "Video playback engine — the default player for on-demand titles. Dynamically linked and used under the GNU Lesser General Public License, version 3, with an Apple Store / DRM Exception. Copyright © 2026 Vincent Herbst. This app links a modified version: a fork based on AetherEngine 7.84.0 with later upstream changes and added FEL-to-HDR10 tone mapping and Dolby Vision Profile 5 to HDR10 conversion. The complete corresponding source for the exact version linked by this app (commit 716dc0a8) is available at \(aetherSourceURL).",
                 licenseText: aetherLGPLv3
             ),
             Entry(
