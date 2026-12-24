@@ -14,29 +14,82 @@ on:
         description: TrueHD Atmos and DTS:X height channels
         type: boolean
         default: true
+      runner:
+        description: Runner label for the Mac (empty = GitHub's, and macCI when GitHub has none free)
+        type: string
+        required: false
 
 permissions:
   contents: read
 
+# The run without a `runner` starts runs of this same workflow, so each runner has a group of its own.
 concurrency:
-  group: build-your-own-${{ github.ref }}
+  group: build-your-own-${{ github.ref }}-${{ inputs.runner || 'auto' }}
   cancel-in-progress: true
 
 jobs:
+  # A queued job cannot change runner. This one starts the build on GitHub's Mac, moves it to macCI
+  # (paid per minute, https://macci.dev) after 5 minutes without one, and hands on the IPA.
+  # `-f runner=xcode-27` stays on GitHub's Mac, for a fork without macCI.
+  auto:
+    name: build (GitHub, then macCI)
+    if: github.repository != 'l984-451/Rivulet' && !inputs.runner
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    permissions:
+      contents: read
+      actions: write
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check the fallback script
+        run: python3 Scripts/test_ci_mac_fallback.py
+
+      - name: Build on the first Mac there is
+        id: mac
+        env:
+          FEL: ${{ inputs.fel }}
+          HEIGHT_AUDIO: ${{ inputs.height_audio }}
+        run: |
+          python3 Scripts/ci-mac-fallback.py run --workflow build-your-own.yml \
+            --input "fel=$FEL" --input "height_audio=$HEIGHT_AUDIO" --ipa-dir ipa
+
+      - name: Stop the build too when this run is cancelled
+        if: cancelled()
+        run: python3 Scripts/ci-mac-fallback.py cancel
+
+      - name: Upload the IPA
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ steps.mac.outputs.ipa }}
+          archive: false
+          if-no-files-found: error
+          retention-days: 7
+
   build:
-    if: github.repository != 'l984-451/Rivulet'
-    runs-on: xcode-27
+    if: github.repository != 'l984-451/Rivulet' && inputs.runner
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 90
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # Same Xcode as the release builds: the `.xcode-version` pin.
+      # Same Xcode as the release builds: the `.xcode-version` pin. macCI has one Xcode, already
+      # selected and not necessarily under GitHub's name, so there the version is only checked.
       - name: Select Xcode
         run: |
           VERSION="$(cat .xcode-version)"
-          sudo xcode-select -s "/Applications/Xcode_$VERSION.app/Contents/Developer"
-          xcodebuild -version
+          XCODE="/Applications/Xcode_$VERSION.app"
+          if [ -d "$XCODE" ]; then sudo xcode-select -s "$XCODE/Contents/Developer"; fi
+          FOUND="$(xcodebuild -version)"
+          echo "$FOUND"
+          case "$FOUND" in
+            "Xcode $VERSION"$'\n'*) ;;
+            *) echo "::error::This Mac has no Xcode $VERSION."; ls -d /Applications/Xcode*; exit 1 ;;
+          esac
 
       - name: Turn on the chosen options
         env:

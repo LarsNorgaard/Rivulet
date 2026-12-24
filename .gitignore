@@ -81,6 +81,9 @@ Docs/
 node_modules/
 .wrangler/
 
+# Python's cache of Scripts/
+__pycache__/
+
 # Rolling worklog + lessons — kept locally, not in the repo.
 tasks/
 .superpowers/
